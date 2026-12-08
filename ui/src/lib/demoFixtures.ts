@@ -727,7 +727,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
       "Metrics server scraping Envoy Gateway and cluster workloads for Flagger canary SLO evaluation (HTTP 5xx rate and p99 latency).",
     type: "app",
     category: "observability",
-    version: "29.48.0",
+    version: "31.0.2",
     repoUrl: "https://prometheus-community.github.io/helm-charts",
     chart: "prometheus",
     runtime: "helm",
@@ -1329,7 +1329,7 @@ const DEMO_MANAGEMENT_ADDONS: Array<{
     id: "prometheus",
     kind: "HelmRelease",
     chart: "prometheus",
-    version: "29.48.0",
+    version: "31.0.2",
     status: "Ready",
   },
   {
@@ -1455,7 +1455,7 @@ export const DEFAULT_CORE_ADDONS: CatalogItem[] = [
     type: "app",
     category: "Management Addons",
     chart: "prometheus",
-    version: "29.48.0",
+    version: "31.0.2",
     schema: { type: "object", properties: {} },
   },
   {
