@@ -35,7 +35,7 @@ thiserror = "2.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 async-trait = "0.1"
-jsonschema = "0.61"
+jsonschema = "0.64"
 fancy-regex = "0.20"
 rust-embed = "8.5"
 aes-gcm = "0.11"
