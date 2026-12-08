@@ -306,7 +306,7 @@ resources:
       name: s3-state-backend
       chart: seaweedfs
       # renovate: datasource=helm depName=seaweedfs registryUrl=https://seaweedfs.github.io/seaweedfs/helm
-      version: "4.54.0"
+      version: "4.56.0"
       repositoryOpts:
         repo: https://seaweedfs.github.io/seaweedfs/helm
       namespace: keel-system

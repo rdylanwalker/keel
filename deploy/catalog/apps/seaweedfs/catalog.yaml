@@ -42,7 +42,7 @@ spec:
     chart: seaweedfs
     repoURL: https://seaweedfs.github.io/seaweedfs/helm
     # renovate: datasource=helm depName=seaweedfs registryUrl=https://seaweedfs.github.io/seaweedfs/helm
-    version: "4.54.0"
+    version: "4.56.0"
   progressiveDelivery:
     flaggerSupported: false
     defaultCanary: false
