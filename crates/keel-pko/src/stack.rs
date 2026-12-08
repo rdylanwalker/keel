@@ -38,7 +38,7 @@ pub const DEFAULT_MANAGEMENT_SERVICE_ACCOUNT: &str = "keel-management-pko";
 /// which silently changes the Pulumi CLI under running Stacks; the `-nonroot` variant matches the
 /// `restricted` workspace pod (`runAsUser: 1000`). Bumped by Renovate (`renovate.json`).
 // renovate: datasource=docker depName=pulumi/pulumi
-pub const PKO_WORKSPACE_IMAGE: &str = "pulumi/pulumi:3.277.0-nonroot";
+pub const PKO_WORKSPACE_IMAGE: &str = "pulumi/pulumi:3.279.0-nonroot";
 /// 10-minute termination grace period for clean Pulumi state unlocks (`NFR-REL-04`).
 pub const DEFAULT_TERMINATION_GRACE_PERIOD_SECONDS: u64 = 600;
 
