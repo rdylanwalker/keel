@@ -1,3 +1,15 @@
+## [0.16.2](https://github.com/rdylanwalker/keel/compare/v0.16.1...v0.16.2) (2026-12-08)
+
+### Bug Fixes
+
+* **core:** match secret patternProperties with the validator's regex engine ([8f3fd74](https://github.com/rdylanwalker/keel/commit/8f3fd74478534b2ab4b4b7ae6c956c15bda8f499))
+* **deps:** update helm chart prometheus to 31.0.2 ([ad94d4e](https://github.com/rdylanwalker/keel/commit/ad94d4ea41993e835bb41f0350cf6c2177fd38b4))
+* **deps:** update helm chart seaweedfs to 4.56.0 ([69d708f](https://github.com/rdylanwalker/keel/commit/69d708f0eb8a8dff03946a263439fa2cedbac6ce))
+* **deps:** update pulumi/pulumi to 3.279.0-nonroot and refresh alpine/socat digest ([b991a95](https://github.com/rdylanwalker/keel/commit/b991a95caf8c8bec00536598b73e6a18803df013))
+* **deps:** update rust crate jsonschema to 0.64 ([de3657e](https://github.com/rdylanwalker/keel/commit/de3657ec1dab2b6a57a5274e57de2620a99b8eda))
+* **deps:** update rust crate noyalib to 0.0.64 ([b955f7a](https://github.com/rdylanwalker/keel/commit/b955f7aa83363a9691f3102c66e9065afdd1e29b))
+* **deps:** update rust crate russh to 0.66 ([c251a57](https://github.com/rdylanwalker/keel/commit/c251a575d6ff21ab31d759b8255268143895b5bc))
+
 ## [0.16.1](https://github.com/rdylanwalker/keel/compare/v0.16.0...v0.16.1) (2026-11-26)
 
 ### Bug Fixes
