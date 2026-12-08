@@ -24,6 +24,12 @@ on:
 
 permissions: {}
 
+env:
+  # Helm CLI for the live suites, installed with the get-helm-4 script from the same tag
+  # (checksum-verified). Renovate updates the `# renovate:` annotated value.
+  # renovate: datasource=github-releases depName=helm/helm
+  HELM_VERSION: v4.3.3
+
 jobs:
   e2e-mocked:
     name: Playwright E2E Suite (Mocked)
@@ -105,7 +111,7 @@ jobs:
           sudo install -m 0755 /tmp/kind /usr/local/bin/kind
           curl -fsSL "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" -o /tmp/kubectl
           sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
-          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          curl -fsSL "https://raw.githubusercontent.com/helm/helm/${HELM_VERSION}/scripts/get-helm-4" | DESIRED_VERSION="${HELM_VERSION}" bash
           curl -fsSL https://get.pulumi.com | sh
           echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
           rm -f /tmp/kind /tmp/kubectl
@@ -165,7 +171,7 @@ jobs:
           sudo install -m 0755 /tmp/kind /usr/local/bin/kind
           curl -fsSL "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" -o /tmp/kubectl
           sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
-          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          curl -fsSL "https://raw.githubusercontent.com/helm/helm/${HELM_VERSION}/scripts/get-helm-4" | DESIRED_VERSION="${HELM_VERSION}" bash
           curl -fsSL https://get.pulumi.com | sh
           echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
           rm -f /tmp/kind /tmp/kubectl
