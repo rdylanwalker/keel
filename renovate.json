@@ -249,6 +249,26 @@
       "automerge": false
     },
     {
+      "description": "Docker-datasource pins read by the custom regex managers cannot carry a digest: OCI Helm chart `version:` fields (HelmRelease, Pulumi Release, catalog upstream) only accept a SemVer chart version, and the Rust `PKO_WORKSPACE_IMAGE` regex captures no digest, so docker:pinDigests would open unusable \"pin docker tag to <digest>\" PRs",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "Keel's own image tag in the in-cluster keel-server kustomization is rewritten by semantic-release (.releaserc.json prepareCmd) on every release; a Renovate digest pin would keep resolving the previous release's image after the tag bump",
+      "matchManagers": [
+        "kustomize"
+      ],
+      "matchDepNames": [
+        "ghcr.io/rdylanwalker/keel"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Container images pinned in Stage 0 raw manifests (deploy/bootstrap/manifests, e.g. the alpine/socat local docker-socket proxy, which mounts the host Docker socket and is root-equivalent on the host): every tag or digest bump is reviewed manually, never auto-merged",
       "matchManagers": [
         "kubernetes"
