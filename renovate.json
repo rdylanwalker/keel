@@ -291,6 +291,29 @@
       "automerge": true
     },
     {
+      "description": "Hold TypeScript below 7 (ui/, e2e/): typescript-eslint, which lints both packages, declares typescript >=4.8.4 <6.1.0 and aborts on TS 7 (https://github.com/typescript-eslint/typescript-eslint/issues/10940). Remove once `npm view typescript-eslint@latest peerDependencies` admits typescript 7",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "Hold conventional-changelog-conventionalcommits below 10 (release/): v10 needs conventional-changelog-writer >=9, but the stable @semantic-release/release-notes-generator 14.x bundles writer 8, so generateNotes throws and the release job aborts. Remove once release-notes-generator 15 is stable (bump it together, and switch .releaserc.json presetConfig `hidden: true` to `effect: \"hidden\"`)",
+      "matchManagers": [
+        "npm"
+      ],
+      "matchFileNames": [
+        "release/package.json"
+      ],
+      "matchPackageNames": [
+        "conventional-changelog-conventionalcommits"
+      ],
+      "allowedVersions": "<10.0.0"
+    },
+    {
       "description": "Require manual review for major breaking dependency upgrades",
       "matchUpdateTypes": [
         "major"
