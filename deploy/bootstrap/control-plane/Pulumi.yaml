@@ -393,7 +393,7 @@ resources:
       name: prometheus
       chart: prometheus
       # renovate: datasource=helm depName=prometheus registryUrl=https://prometheus-community.github.io/helm-charts
-      version: "29.48.0"
+      version: "31.0.2"
       repositoryOpts:
         repo: https://prometheus-community.github.io/helm-charts
       namespace: keel-system
