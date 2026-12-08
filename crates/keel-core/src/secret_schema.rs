@@ -16,9 +16,10 @@
 //!   `allOf`/`anyOf`/`oneOf` (every branch), `if`/`then`/`else` (every branch),
 //!   `dependentSchemas` and schema-valued `dependencies` (always, whether or not the trigger key
 //!   is present);
-//! * object members: `properties`, `patternProperties` (ECMA-ish regex via `fancy-regex`; a
-//!   pattern that does not compile matches every key) and `additionalProperties` (keys matched by
-//!   neither of the former in the same schema);
+//! * object members: `properties`, `patternProperties` (matched by the same `jsonschema` regex
+//!   engine that validates values, so both agree on which keys a pattern covers; a pattern that
+//!   does not compile applies to every key) and `additionalProperties` (keys matched by neither of
+//!   the former in the same schema, a non-compiling pattern never counting as a match);
 //! * array items: `prefixItems`, `items` (schema or draft-7 tuple array) and `additionalItems`.
 //!
 //! `$ref` cycles are guarded. Anything else (`not`, `contains`, `propertyNames`,
@@ -91,13 +92,18 @@ fn percent_decode(s: &str) -> Option<String> {
     String::from_utf8(out).ok()
 }
 
-/// Whether the `patternProperties` regex `pattern` matches `key`. A pattern that does not compile
-/// (or exceeds the backtrack limit) counts as a match: for secrets that over-approximates.
-fn pattern_matches(pattern: &str, key: &str) -> bool {
-    fancy_regex::Regex::new(pattern)
-        .ok()
-        .and_then(|re| re.is_match(key).ok())
-        .unwrap_or(true)
+/// Whether the `patternProperties` regex `pattern` matches `key`, decided by `jsonschema` itself
+/// (ECMA 262 semantics: ASCII-only `\w`/`\d`/`\s`, lookarounds, backreferences) so the walker
+/// and [`crate::validate_schema_values`] cannot disagree about which schema covers a key: a key
+/// the validator checks against a secret `additionalProperties` schema must never be treated as
+/// covered by a pattern here, or its value would be quoted in a validation error (`NFR-SEC-05`).
+/// `None`: the pattern does not compile.
+fn pattern_match(pattern: &str, key: &str) -> Option<bool> {
+    let probe = serde_json::json!({ "patternProperties": { pattern: false } });
+    let validator = jsonschema::options().build(&probe).ok()?;
+    let mut instance = Map::new();
+    instance.insert(key.to_string(), Value::Null);
+    Some(!validator.is_valid(&Value::Object(instance)))
 }
 
 /// A concrete secret value inside submitted values.
@@ -257,9 +263,15 @@ impl<'a> SchemaResolver<'a> {
             }
             if let Some(patterns) = obj.get("patternProperties").and_then(Value::as_object) {
                 for (pattern, sub) in patterns {
-                    if pattern_matches(pattern, key) {
-                        out.push(sub);
-                        matched = true;
+                    match pattern_match(pattern, key) {
+                        Some(true) => {
+                            out.push(sub);
+                            matched = true;
+                        }
+                        Some(false) => {}
+                        // Over-approximate both ways: the pattern's schema may apply, and the key
+                        // still falls through to `additionalProperties`.
+                        None => out.push(sub),
                     }
                 }
             }
@@ -990,6 +1002,43 @@ mod tests {
     #[test]
     fn invalid_pattern_counts_as_a_match() {
         let schema = json!({ "patternProperties": { "(": { "writeOnly": true } } });
+        assert_eq!(
+            secret_paths_in(&schema, &json!({"anything": "v"})),
+            vec!["anything"]
+        );
+    }
+
+    /// Pattern matching follows the validator's ECMA 262 regex semantics (`\w` is ASCII-only,
+    /// with or without lookarounds): a key the validator checks against a secret
+    /// `additionalProperties` schema is secret here too, so its value is never quoted.
+    #[test]
+    fn pattern_properties_match_like_the_validator() {
+        for pattern in ["^(?=x)\\w+$", "^\\w+$"] {
+            let schema = json!({
+                "patternProperties": { pattern: { "type": "string" } },
+                "additionalProperties": { "type": "string", "writeOnly": true, "maxLength": 1 }
+            });
+            let values = json!({"xé": "SUPERSECRETVALUE", "xa": "plain"});
+            assert_eq!(secret_paths_in(&schema, &values), vec!["xé"], "{pattern}");
+            let err = crate::validate_schema_values(&schema, &values).unwrap_err();
+            assert!(
+                !err.to_string().contains("SUPERSECRETVALUE"),
+                "{pattern}: {err}"
+            );
+            let CoreError::SchemaValidation(errors) = err else {
+                panic!("{pattern}: unexpected error");
+            };
+            assert_eq!(errors.len(), 1, "{pattern}: {errors:?}");
+            assert_eq!(errors[0].field_path, "/xé", "{pattern}");
+        }
+    }
+
+    #[test]
+    fn invalid_pattern_does_not_shield_additional_properties() {
+        let schema = json!({
+            "patternProperties": { "(": { "type": "string" } },
+            "additionalProperties": { "writeOnly": true }
+        });
         assert_eq!(
             secret_paths_in(&schema, &json!({"anything": "v"})),
             vec!["anything"]
