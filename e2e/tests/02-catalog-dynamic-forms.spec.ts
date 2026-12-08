@@ -502,7 +502,7 @@ test.describe('02 - Catalog Dynamic Forms & PR Proposal Generation', () => {
     }>;
     for (const [id, version] of [
       ['forgejo', '17.3.3'],
-      ['seaweedfs', '4.54.0'],
+      ['seaweedfs', '4.56.0'],
     ]) {
       const app = apps.find((a) => a.metadata.id === id);
       expect(app?.metadata.runtime, id).toBe('helm');

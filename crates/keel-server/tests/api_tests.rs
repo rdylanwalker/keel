@@ -10479,7 +10479,7 @@ async fn test_seaweedfs_catalog_app_renders_helm_release() {
 
     let hr = read_yaml(&dir.join("helmrelease.yaml"));
     assert_eq!(hr["spec"]["chart"]["spec"]["chart"], "seaweedfs");
-    assert_eq!(hr["spec"]["chart"]["spec"]["version"], "4.54.0");
+    assert_eq!(hr["spec"]["chart"]["spec"]["version"], "4.56.0");
     assert!(hr["metadata"].get("annotations").is_none());
     let values = &hr["spec"]["values"];
     assert_eq!(

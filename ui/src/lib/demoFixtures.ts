@@ -933,7 +933,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
       "Self-service S3-compatible object storage (SeaweedFS master, volume, filer and authenticated S3 gateway on persistent volumes) with optional buckets and an optional public S3 HTTPRoute on the shared keel-ingress Gateway.",
     type: "app",
     category: "storage",
-    version: "4.54.0",
+    version: "4.56.0",
     repoUrl: "https://seaweedfs.github.io/seaweedfs/helm",
     chart: "seaweedfs",
     runtime: "helm",
@@ -1294,7 +1294,7 @@ const DEMO_MANAGEMENT_ADDONS: Array<{
     id: "s3-state-backend",
     kind: "HelmRelease",
     chart: "seaweedfs",
-    version: "4.54.0",
+    version: "4.56.0",
     status: "Ready",
   },
   {
@@ -1402,7 +1402,7 @@ export const DEFAULT_CORE_ADDONS: CatalogItem[] = [
     type: "app",
     category: "Management Addons",
     chart: "seaweedfs",
-    version: "4.54.0",
+    version: "4.56.0",
     schema: { type: "object", properties: {} },
   },
   {
