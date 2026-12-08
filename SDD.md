@@ -1173,7 +1173,7 @@ Configured to run weekly, group ecosystem updates logically to minimize PR noise
 ### 9.5 Known Gaps (Release & Supply Chain)
 Tracked against the target design above; not yet implemented:
 * **No admission-time signature verification:** release images are Cosign-signed, but no Kyverno `verifyImages` policy enforces signatures before deployment (NFR-SEC-06).
-* **Live E2E installers are not pinned:** `e2e.yml` installs `kind`/`kubectl` "latest", Helm via the `main`-branch `get-helm-3` script, Pulumi via `get.pulumi.com`, and an older `sops` without checksum verification.
+* **Live E2E installers are mostly not pinned:** `e2e.yml` installs `kind`/`kubectl` "latest", Pulumi via `get.pulumi.com`, and an older `sops` without checksum verification. Only Helm is pinned (`HELM_VERSION`, Renovate-annotated, installed checksum-verified by the same tag's `get-helm-4` script).
 * **Zig is bumped manually** (its SHA-256s live in the `Dockerfile`), not by Renovate.
 * **No automated docs link check** in CI.
 
