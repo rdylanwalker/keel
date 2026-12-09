@@ -680,6 +680,13 @@ mod tests {
         assert!(listeners.iter().all(|l| gw_listeners.contains(l)));
         let ca = docs(&render_manifest(LOCAL_CA_YAML, &vars).unwrap());
         assert_eq!(ca[3]["spec"]["dnsNames"][0], "*.example.org");
+        // Apple's TLS verifier (macOS `keel serve`) rejects a server certificate without the
+        // serverAuth Extended Key Usage, which cert-manager only adds for `server auth`.
+        assert_eq!(ca[3]["metadata"]["name"], "keel-wildcard-tls");
+        assert_eq!(
+            ca[3]["spec"]["usages"],
+            serde_json::json!(["digital signature", "key encipherment", "server auth"])
+        );
 
         let rbac =
             docs(&render_manifest(MANAGEMENT_PKO_RBAC_YAML, &[("MGMT_SA", "mgmt-sa")]).unwrap());
