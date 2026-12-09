@@ -354,10 +354,30 @@ impl SopsManager {
         ])
     }
 
-    /// Generates a fresh `age` keypair by invoking `age-keygen` with an empty argument vector (no temp files).
+    /// Generates a fresh classic (X25519) `age` keypair by invoking `age-keygen` (no temp files).
+    ///
+    /// `age` 1.4 and later generate a post-quantum hybrid key (`AGE-SECRET-KEY-PQ-1...`) by
+    /// default. Keel stores classic keys only, so when the default output is a post-quantum key
+    /// the command is run again with `-pq=false`. Older releases reject that flag, so it is
+    /// never passed on the first attempt.
     pub async fn generate_age_keypair(&self) -> Result<AgeKeyPair, CoreError> {
+        let (stdout, stderr) = self.run_age_keygen(&[]).await?;
+        if !is_post_quantum_keygen_output(&stdout) {
+            return parse_age_keygen_output(&stdout, &stderr);
+        }
+        let (stdout, stderr) = self.run_age_keygen(&[AGE_KEYGEN_CLASSIC_FLAG]).await?;
+        parse_age_keygen_output(&stdout, &stderr)
+    }
+
+    /// Runs `age-keygen` with an explicit argument vector and returns its `(stdout, stderr)`.
+    /// The stdout holds the secret key, so the returned copy is wiped when dropped.
+    async fn run_age_keygen(
+        &self,
+        args: &[&str],
+    ) -> Result<(Zeroizing<String>, String), CoreError> {
         let program_label = self.age_keygen_bin.display().to_string();
         let output = Command::new(&self.age_keygen_bin)
+            .args(args)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -376,9 +396,10 @@ impl SopsManager {
             });
         }
 
-        let stdout = String::from_utf8_lossy(&output.stdout);
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        parse_age_keygen_output(&stdout, &stderr)
+        Ok((
+            Zeroizing::new(String::from_utf8_lossy(&output.stdout).into_owned()),
+            String::from_utf8_lossy(&output.stderr).into_owned(),
+        ))
     }
 
     /// Encrypts an on-disk YAML file via `sops --encrypt` and returns the SOPS-encrypted YAML output.
@@ -511,6 +532,16 @@ fn validate_cli_path(path: &Path, label: &str) -> Result<String, CoreError> {
         )));
     }
     Ok(s)
+}
+
+/// `age-keygen` flag (age 1.3+) that selects a classic X25519 key instead of a post-quantum one.
+const AGE_KEYGEN_CLASSIC_FLAG: &str = "-pq=false";
+
+/// Whether `age-keygen` printed a post-quantum hybrid secret key (the default from age 1.4).
+fn is_post_quantum_keygen_output(stdout: &str) -> bool {
+    stdout
+        .lines()
+        .any(|line| line.trim().starts_with("AGE-SECRET-KEY-PQ-1"))
 }
 
 fn parse_age_keygen_output(stdout: &str, stderr: &str) -> Result<AgeKeyPair, CoreError> {
@@ -837,6 +868,85 @@ mod tests {
                 .await
                 .is_err()
         );
+
+        let _ = tokio::fs::remove_dir_all(&temp_dir).await;
+    }
+
+    /// Writes an executable mock `age-keygen` shell script into a fresh temp directory and waits
+    /// until it can be executed (see the ETXTBSY note in `test_sops_manager_with_mock_binaries`).
+    #[cfg(unix)]
+    async fn write_mock_age_keygen(script: &str) -> (PathBuf, PathBuf) {
+        use std::os::unix::fs::PermissionsExt;
+        use tokio::io::AsyncWriteExt;
+
+        let temp_dir =
+            std::env::temp_dir().join(format!("keel-age-keygen-mock-{}", uuid::Uuid::new_v4()));
+        tokio::fs::create_dir_all(&temp_dir).await.unwrap();
+        let path = temp_dir.join("mock-age-keygen");
+        {
+            let mut f = tokio::fs::File::create(&path).await.unwrap();
+            f.write_all(script.as_bytes()).await.unwrap();
+            f.sync_all().await.unwrap();
+        }
+        let mut perms = tokio::fs::metadata(&path).await.unwrap().permissions();
+        perms.set_mode(0o755);
+        tokio::fs::set_permissions(&path, perms).await.unwrap();
+        for attempt in 0.. {
+            match std::process::Command::new(&path).output() {
+                Err(e) if e.raw_os_error() == Some(libc_etxtbsy()) && attempt < 200 => {
+                    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+                }
+                _ => break,
+            }
+        }
+        (temp_dir, path)
+    }
+
+    #[test]
+    fn post_quantum_keygen_output_is_detected_and_never_parsed_as_a_classic_key() {
+        let pq = "# created: 2026-12-05T00:00:00Z\n# public key: age1pq1mockrecipient\nAGE-SECRET-KEY-PQ-1MOCKSECRET\n";
+        assert!(is_post_quantum_keygen_output(pq));
+        assert!(parse_age_keygen_output(pq, "").is_err());
+
+        let classic = format!("# public key: {}\n{}\n", sample_age_pub(), sample_age_sec());
+        assert!(!is_post_quantum_keygen_output(&classic));
+        assert!(parse_age_keygen_output(&classic, "").is_ok());
+    }
+
+    /// age 1.4+ prints a post-quantum key by default and a classic one with `-pq=false`.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn generate_age_keypair_asks_for_a_classic_key_when_the_default_is_post_quantum() {
+        let sample_pub = sample_age_pub();
+        let sample_sec = sample_age_sec();
+        let script = format!(
+            "#!/bin/sh\nif [ \"$1\" = \"-pq=false\" ]; then\necho \"# public key: {sample_pub}\"\necho \"{sample_sec}\"\nelse\necho \"# public key: age1pq1mockrecipient\"\necho \"AGE-SECRET-KEY-PQ-1MOCKSECRET\"\nfi\n"
+        );
+        let (temp_dir, mock_keygen) = write_mock_age_keygen(&script).await;
+
+        let manager = SopsManager::with_binaries("sops", &mock_keygen);
+        let kp = manager.generate_age_keypair().await.unwrap();
+        assert_eq!(kp.public_key, sample_pub);
+        assert_eq!(kp.secret_key(), sample_sec);
+
+        let _ = tokio::fs::remove_dir_all(&temp_dir).await;
+    }
+
+    /// age before 1.3 has no `-pq` flag and fails on it, so a classic default must be used as is.
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn generate_age_keypair_passes_no_flag_when_the_default_is_classic() {
+        let sample_pub = sample_age_pub();
+        let sample_sec = sample_age_sec();
+        let script = format!(
+            "#!/bin/sh\nif [ \"$#\" -ne 0 ]; then\necho \"flag provided but not defined: $1\" >&2\nexit 2\nfi\necho \"# public key: {sample_pub}\"\necho \"{sample_sec}\"\n"
+        );
+        let (temp_dir, mock_keygen) = write_mock_age_keygen(&script).await;
+
+        let manager = SopsManager::with_binaries("sops", &mock_keygen);
+        let kp = manager.generate_age_keypair().await.unwrap();
+        assert_eq!(kp.public_key, sample_pub);
+        assert_eq!(kp.secret_key(), sample_sec);
 
         let _ = tokio::fs::remove_dir_all(&temp_dir).await;
     }
