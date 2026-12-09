@@ -85,6 +85,12 @@ metadata:
     app.kubernetes.io/managed-by: keel
 spec:
   secretName: keel-wildcard-tls
+  # `server auth` adds the serverAuth Extended Key Usage. cert-manager leaves it out by default,
+  # and Apple's TLS verifier (macOS `keel serve`, Safari) rejects a server certificate without it.
+  usages:
+    - digital signature
+    - key encipherment
+    - server auth
   # Rendered at bootstrap from `--oidc-public-url` (identical to the Stage 0
   # `deploy/bootstrap/manifests/local-ca.yaml`), so Flux never reverts the wildcard hosts.
   dnsNames:
