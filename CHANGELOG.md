@@ -1,3 +1,10 @@
+## [0.16.3](https://github.com/rdylanwalker/keel/compare/v0.16.2...v0.16.3) (2026-12-10)
+
+### Bug Fixes
+
+* **core:** generate classic age keys with age 1.4+ ([da2e813](https://github.com/rdylanwalker/keel/commit/da2e813dba3102777843a763e2d4853ef430a7f5))
+* **deploy:** add server auth usage to the gateway certificate ([658d172](https://github.com/rdylanwalker/keel/commit/658d172e0ca3d630bd3c15b2d896f717004de711))
+
 ## [0.16.2](https://github.com/rdylanwalker/keel/compare/v0.16.1...v0.16.2) (2026-12-08)
 
 ### Bug Fixes
