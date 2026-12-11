@@ -103,7 +103,7 @@ pub(crate) async fn resolve_sops_recipients(repo_workdir: &Path, tenant_pub: &st
         && let Some(cluster_pub) = cfg.cluster_age_recipient()
     {
         let cluster_pub = cluster_pub.trim();
-        if cluster_pub.starts_with("age1") && cluster_pub != tenant_pub.trim() {
+        if keel_core::is_age_public_key(cluster_pub) && cluster_pub != tenant_pub.trim() {
             return format!("{},{cluster_pub}", tenant_pub.trim());
         }
     }
@@ -2491,19 +2491,19 @@ spec:
             r#"creation_rules:
   - path_regex: ^clusters/management/.*\.enc\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: age1clusterkey0000000000000000000000000000000000000000000000
+    age: age1pq1clusterkey0000000000000000000000000000000000000000000000
 "#,
         )
         .await
         .unwrap();
         let recipients = resolve_sops_recipients(
             &workdir,
-            "age1betatenantkey0000000000000000000000000000000000000000000",
+            "age1pq1betatenantkey0000000000000000000000000000000000000000000",
         )
         .await;
         assert_eq!(
             recipients,
-            "age1betatenantkey0000000000000000000000000000000000000000000,age1clusterkey0000000000000000000000000000000000000000000000"
+            "age1pq1betatenantkey0000000000000000000000000000000000000000000,age1pq1clusterkey0000000000000000000000000000000000000000000000"
         );
 
         // 2. attach_infra_secret_refs maps both camelCase and UPPERCASE AWS keys to secretsRef

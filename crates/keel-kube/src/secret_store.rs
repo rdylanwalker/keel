@@ -1062,15 +1062,17 @@ pub fn build_tenant_age_key_secret(
     let namespace = tenant_namespace(tenant_id)?;
     let pub_key = age_key.public_key.trim();
     let sec_key = age_key.secret_key.trim();
-    if !pub_key.starts_with("age1") {
-        return Err(KubeError::InvalidInput(
-            "tenant age public key must start with `age1`".to_string(),
-        ));
+    if !keel_core::is_age_public_key(pub_key) {
+        return Err(KubeError::InvalidInput(format!(
+            "tenant age public key must be a post-quantum `{}` recipient",
+            keel_core::AGE_PUBLIC_KEY_PREFIX
+        )));
     }
-    if !sec_key.starts_with("AGE-SECRET-KEY-1") {
-        return Err(KubeError::InvalidInput(
-            "tenant age secret key must start with `AGE-SECRET-KEY-1`".to_string(),
-        ));
+    if !keel_core::is_age_secret_key(sec_key) {
+        return Err(KubeError::InvalidInput(format!(
+            "tenant age secret key must be a post-quantum `{}` key",
+            keel_core::AGE_SECRET_KEY_PREFIX
+        )));
     }
 
     let mut labels = managed_labels("tenant-sops-age");
@@ -1402,8 +1404,8 @@ mod tests {
     #[tokio::test]
     async fn tenant_age_key_is_created_once_and_never_replaced() {
         let store = InMemorySecretStore::new();
-        let first = TenantAgeKey::new("age1first", "AGE-SECRET-KEY-1FIRST");
-        let second = TenantAgeKey::new("age1second", "AGE-SECRET-KEY-1SECOND");
+        let first = TenantAgeKey::new("age1pq1first", "AGE-SECRET-KEY-PQ-1FIRST");
+        let second = TenantAgeKey::new("age1pq1second", "AGE-SECRET-KEY-PQ-1SECOND");
         assert!(
             store
                 .create_tenant_age_key_if_absent("acme", &first)
@@ -1417,7 +1419,7 @@ mod tests {
                 .unwrap()
         );
         let kept = store.get_tenant_age_key("acme").await.unwrap().unwrap();
-        assert_eq!(kept.public_key, "age1first");
+        assert_eq!(kept.public_key, "age1pq1first");
 
         // A missing namespace fails instead of being silently skipped.
         store.set_namespace_present("tenant-beta", false).await;
@@ -1572,17 +1574,17 @@ mod tests {
     async fn tenant_age_key_roundtrip_and_validation() {
         let store = InMemorySecretStore::new();
         let test_sec = format!(
-            "AGE-SECRET-KEY-1{}",
+            "AGE-SECRET-KEY-PQ-1{}",
             "GFPY0J9V5C8X7W4N6M2Q3R8T9Y0U1I2O3P4A5S6D7F8G9H0J1K2L3Z4X5C"
         );
         let age_key = TenantAgeKey::new(
-            "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
+            "age1pq1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p",
             test_sec,
         );
 
         // Debug redacts private key
         let dbg = format!("{age_key:?}");
-        assert!(!dbg.contains("AGE-SECRET-KEY-1"));
+        assert!(!dbg.contains("AGE-SECRET-KEY-PQ-1"));
         assert!(dbg.contains("[REDACTED]"));
 
         store
@@ -1623,7 +1625,17 @@ mod tests {
             store
                 .store_tenant_age_key(
                     "payments",
-                    &TenantAgeKey::new("invalid-pub", "AGE-SECRET-KEY-1VALID")
+                    &TenantAgeKey::new("invalid-pub", "AGE-SECRET-KEY-PQ-1VALID")
+                )
+                .await
+                .is_err()
+        );
+        // Classic (non-post-quantum) keys are rejected.
+        assert!(
+            store
+                .store_tenant_age_key(
+                    "payments",
+                    &TenantAgeKey::new("age1classic", "AGE-SECRET-KEY-PQ-1VALID")
                 )
                 .await
                 .is_err()
@@ -1632,7 +1644,16 @@ mod tests {
             store
                 .store_tenant_age_key(
                     "payments",
-                    &TenantAgeKey::new("age1valid", "invalid-secret")
+                    &TenantAgeKey::new("age1pq1valid", "AGE-SECRET-KEY-1CLASSIC")
+                )
+                .await
+                .is_err()
+        );
+        assert!(
+            store
+                .store_tenant_age_key(
+                    "payments",
+                    &TenantAgeKey::new("age1pq1valid", "invalid-secret")
                 )
                 .await
                 .is_err()
