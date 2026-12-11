@@ -95,6 +95,14 @@
       "automerge": true
     },
     {
+      "description": "Group the optional contributor toolchain (mise.toml + mise.lock checksums); keep sops/age in step with .github/actions/setup-sops-age",
+      "matchManagers": [
+        "mise"
+      ],
+      "groupName": "dev-toolchain",
+      "automerge": true
+    },
+    {
       "description": "Group GitHub Actions updates (SHA digests pinned via helpers:pinGitHubActionDigests)",
       "matchManagers": [
         "github-actions"
