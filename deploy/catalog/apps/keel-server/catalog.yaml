@@ -55,7 +55,7 @@ spec:
   upstream:
     repoURL: https://github.com/rdylanwalker/keel
     path: ./manifests.yaml
-    version: "0.16.3"
+    version: "0.17.0"
   placement:
     scope: cluster
     namespace: keel-system

@@ -1,3 +1,15 @@
+## [0.17.0](https://github.com/rdylanwalker/keel/compare/v0.16.3...v0.17.0) (2026-12-11)
+
+### ⚠ BREAKING CHANGES
+
+* **core:** age 1.3 or later is required, and existing clusters
+with classic keys are not supported; bootstrap a new cluster.
+
+### Features
+
+* **cli:** check host prerequisites before bootstrap and serve ([871a04e](https://github.com/rdylanwalker/keel/commit/871a04efd7d932268dcb42a1e60c9d5b80d8fb89))
+* **core:** use post-quantum age keys only ([ae38f82](https://github.com/rdylanwalker/keel/commit/ae38f82c3a6dcee94f0731f1e95989783e6d219f))
+
 ## [0.16.3](https://github.com/rdylanwalker/keel/compare/v0.16.2...v0.16.3) (2026-12-10)
 
 ### Bug Fixes
