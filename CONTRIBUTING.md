@@ -41,6 +41,7 @@ keel/
 ├── release/                # Pinned semantic-release toolchain (package.json + package-lock.json)
 ├── Dockerfile              # Multi-stage image: pnpm UI build -> static musl keel (cargo-zigbuild) -> nonroot runtime
 ├── renovate.json           # Weekly automated dependency updates with auto-merge
+├── mise.toml / mise.lock   # Optional pinned contributor toolchain (`mise install`)
 ├── justfile                # Common developer build, lint, test, and server tasks
 ├── SDD.md                  # Full Spec-Driven Development & Non-Functional Requirements
 └── AGENTS.md               # Engineering rules, security invariants & verification gates
@@ -50,10 +51,12 @@ keel/
 
 ## Prerequisites
 
+**Quickest setup (optional):** install [`mise`](https://mise.jdx.dev), then run `mise install` in the repository. It installs every tool below except Rust at the versions pinned in `mise.toml`, checking the per-platform checksums in `mise.lock`. Installing the tools any other way works too.
+
 * **Rust:** Latest stable toolchain with `clippy`, `rustfmt`, and [`cargo-llvm-cov`](https://github.com/taiki-e/cargo-llvm-cov) (`cargo install cargo-llvm-cov`; needs the `llvm-tools-preview` component)
 * **Node.js & pnpm:** Node.js `24+` and `pnpm` `12+`
 * **Task Runner (recommended):** [`just`](https://github.com/casey/just)
-* **For unit tests:** `git`, plus **`sops`** and **`age`** on `PATH`. The real SOPS + `age` round-trip test is skipped (with a loud warning) when they are missing, and fails if you set `KEEL_REQUIRE_SOPS=1`, as CI does with `sops` `v3.13.3` and `age` `v1.3.2`. Rust tests never touch your ambient kubeconfig.
+* **For unit tests:** `git`, plus **`sops`** (3.12.1+) and **`age`** (1.3+, for post-quantum keys) on `PATH`. The real SOPS + `age` round-trip test is skipped (with a loud warning) when they are missing, and fails if you set `KEEL_REQUIRE_SOPS=1`, as CI does with `sops` `v3.13.3` and `age` `v1.3.2`. Rust tests never touch your ambient kubeconfig.
 * **For bootstrap and live E2E:** `pulumi`, `helm`, `kubectl`, `kind`, and `docker`
 * **For docs:** `mdbook` (`cargo install mdbook`); Mermaid diagrams render client-side from the vendored `docs/assets/js/mermaid.min.js` (lazy-loaded only on pages with diagrams)
 

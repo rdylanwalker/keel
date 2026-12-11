@@ -24,6 +24,7 @@ keel/
 ├── book.toml                   # mdBook config (src = docs/, client-side Mermaid via mermaid-init.js)
 ├── .releaserc.json             # semantic-release configuration (Conventional Commits)
 ├── renovate.json               # Weekly Renovate dependency automation with auto-merge
+├── mise.toml / mise.lock       # Optional pinned contributor toolchain (`mise install`; checksums per platform)
 ├── .github/workflows/          # ci.yml, e2e.yml, release.yml, docs.yml (GitHub Pages)
 ├── crates/
 │   ├── keel-core/              # Domain models, BootstrapTarget, Stage 0 state paths/passphrase, catalog parser, JSONSchema, SOPS/age
@@ -92,7 +93,7 @@ AI agents **MUST NOT** violate the following constraints from `SDD.md`:
   * `fix(<scope>): ...` (patch version bump)
   * `feat(<scope>)!: ...` or `BREAKING CHANGE:` footer (major version bump)
   * `chore:`, `docs:`, `test:`, `ci:`, `refactor:`
-* **Renovate Compatibility:** Keep `Cargo.lock`, `ui/pnpm-lock.yaml`, and `e2e/pnpm-lock.yaml` synchronized whenever modifying manifests so weekly Renovate PRs cleanly auto-merge.
+* **Renovate Compatibility:** Keep `Cargo.lock`, `ui/pnpm-lock.yaml`, `e2e/pnpm-lock.yaml`, and `mise.lock` (via `mise lock` after editing `mise.toml`) synchronized whenever modifying manifests so weekly Renovate PRs cleanly auto-merge.
 
 ## 5. Quality Gates & Verification Commands
 
