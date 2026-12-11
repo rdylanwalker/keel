@@ -39,7 +39,8 @@ pub use catalog::{
     verify_rendered_manifest_structure,
 };
 pub use crypto::{
-    EnvelopeCrypto, SopsConfig, SopsCreationRule, SopsManager, generate_admin_password, sha256_hex,
+    AGE_PUBLIC_KEY_PREFIX, AGE_SECRET_KEY_PREFIX, EnvelopeCrypto, SopsConfig, SopsCreationRule,
+    SopsManager, generate_admin_password, is_age_public_key, is_age_secret_key, sha256_hex,
 };
 pub use kustomize::{
     merge_kustomization_index, merge_kustomization_resources, parse_kustomization_index,

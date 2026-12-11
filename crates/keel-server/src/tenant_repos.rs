@@ -1097,7 +1097,7 @@ pub async fn generate_tenant_age_key(tenant: &str) -> Result<TenantAgeKey, Serve
         .await
         .map_err(|e| {
             ServerError::ServiceUnavailable(format!(
-                "cannot generate the SOPS age key of tenant `{tenant}` ({e}); `age-keygen` must be installed on the keel-server host"
+                "cannot generate the SOPS age key of tenant `{tenant}` ({e}); `age-keygen` from age 1.3 or later must be installed on the keel-server host"
             ))
         })?;
     Ok(TenantAgeKey::new(

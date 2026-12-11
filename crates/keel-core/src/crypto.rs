@@ -189,12 +189,10 @@ impl AgeKeyPair {
         let raw_secret = Zeroizing::new(secret_key.into());
         let secret_key = Zeroizing::new(raw_secret.trim().to_string());
         validate_age_public_key(&public_key)?;
-        if !secret_key.starts_with("AGE-SECRET-KEY-1")
-            || secret_key.chars().any(char::is_whitespace)
-        {
-            return Err(CoreError::Validation(
-                "Invalid age secret key; expected 'AGE-SECRET-KEY-1...'".to_string(),
-            ));
+        if !is_age_secret_key(&secret_key) {
+            return Err(CoreError::Validation(format!(
+                "Invalid age secret key; expected a post-quantum '{AGE_SECRET_KEY_PREFIX}...' key"
+            )));
         }
         Ok(Self {
             public_key,
@@ -202,7 +200,7 @@ impl AgeKeyPair {
         })
     }
 
-    /// Returns the raw `AGE-SECRET-KEY-1...` string for Kubernetes Secret injection or SOPS decryption.
+    /// Returns the raw `AGE-SECRET-KEY-PQ-1...` string for Kubernetes Secret injection or SOPS decryption.
     pub fn secret_key(&self) -> &str {
         self.secret_key.as_str()
     }
@@ -254,26 +252,50 @@ impl SopsConfig {
     }
 }
 
+/// Prefix of a post-quantum (ML-KEM-768 + X25519 hybrid) `age` recipient, the only kind Keel uses.
+pub const AGE_PUBLIC_KEY_PREFIX: &str = "age1pq1";
+
+/// Prefix of a post-quantum `age` identity (secret key), the only kind Keel uses.
+pub const AGE_SECRET_KEY_PREFIX: &str = "AGE-SECRET-KEY-PQ-1";
+
+/// Whether `key` (trimmed) is a post-quantum `age` recipient (`age1pq1...`, no whitespace).
+///
+/// Classic X25519 recipients are rejected: SOPS wraps the data key once per recipient, so a
+/// single classic recipient beside a post-quantum one would leave the file open to a future
+/// quantum attacker.
+pub fn is_age_public_key(key: &str) -> bool {
+    let trimmed = key.trim();
+    trimmed.len() > AGE_PUBLIC_KEY_PREFIX.len()
+        && trimmed.starts_with(AGE_PUBLIC_KEY_PREFIX)
+        && !trimmed.chars().any(char::is_whitespace)
+}
+
+/// Whether `key` (trimmed) is a post-quantum `age` secret key (`AGE-SECRET-KEY-PQ-1...`).
+pub fn is_age_secret_key(key: &str) -> bool {
+    let trimmed = key.trim();
+    trimmed.len() > AGE_SECRET_KEY_PREFIX.len()
+        && trimmed.starts_with(AGE_SECRET_KEY_PREFIX)
+        && !trimmed.chars().any(char::is_whitespace)
+}
+
+fn invalid_age_public_key() -> CoreError {
+    CoreError::Validation(format!(
+        "Invalid age public key; expected a post-quantum '{AGE_PUBLIC_KEY_PREFIX}...' recipient without whitespace"
+    ))
+}
+
 fn validate_age_public_key(age_public_key: &str) -> Result<(), CoreError> {
-    let trimmed = age_public_key.trim();
-    if !trimmed.starts_with("age1")
-        || trimmed.len() < 10
-        || trimmed.starts_with('-')
-        || trimmed.chars().any(char::is_whitespace)
-    {
-        return Err(CoreError::Validation(
-            "Invalid age public key; expected 'age1...' recipient without whitespace".to_string(),
-        ));
+    if is_age_public_key(age_public_key) {
+        Ok(())
+    } else {
+        Err(invalid_age_public_key())
     }
-    Ok(())
 }
 
 fn validate_age_recipients(recipients: &str) -> Result<(), CoreError> {
     let trimmed = recipients.trim();
     if trimmed.is_empty() {
-        return Err(CoreError::Validation(
-            "Invalid age public key; expected 'age1...' recipient without whitespace".to_string(),
-        ));
+        return Err(invalid_age_public_key());
     }
     for part in trimmed.split(',') {
         validate_age_public_key(part)?;
@@ -354,18 +376,24 @@ impl SopsManager {
         ])
     }
 
-    /// Generates a fresh classic (X25519) `age` keypair by invoking `age-keygen` (no temp files).
-    ///
-    /// `age` 1.4 and later generate a post-quantum hybrid key (`AGE-SECRET-KEY-PQ-1...`) by
-    /// default. Keel stores classic keys only, so when the default output is a post-quantum key
-    /// the command is run again with `-pq=false`. Older releases reject that flag, so it is
-    /// never passed on the first attempt.
+    /// Generates a fresh post-quantum (ML-KEM-768 + X25519 hybrid) `age` keypair by invoking
+    /// `age-keygen -pq` (no temp files). Requires `age` 1.3 or later; older releases reject the
+    /// flag, which is reported as an `age` version error.
     pub async fn generate_age_keypair(&self) -> Result<AgeKeyPair, CoreError> {
-        let (stdout, stderr) = self.run_age_keygen(&[]).await?;
-        if !is_post_quantum_keygen_output(&stdout) {
-            return parse_age_keygen_output(&stdout, &stderr);
-        }
-        let (stdout, stderr) = self.run_age_keygen(&[AGE_KEYGEN_CLASSIC_FLAG]).await?;
+        let (stdout, stderr) = self
+            .run_age_keygen(&[AGE_KEYGEN_PQ_FLAG])
+            .await
+            .map_err(|e| match e {
+                CoreError::CommandFailed { program, message } if message.contains("-pq") => {
+                    CoreError::CommandFailed {
+                        program,
+                        message: format!(
+                            "{AGE_MIN_VERSION_HINT}; this age-keygen does not support `{AGE_KEYGEN_PQ_FLAG}` ({message})"
+                        ),
+                    }
+                }
+                other => other,
+            })?;
         parse_age_keygen_output(&stdout, &stderr)
     }
 
@@ -420,7 +448,7 @@ impl SopsManager {
         age_secret_key: &str,
         target_file: &Path,
     ) -> Result<String, CoreError> {
-        if !age_secret_key.trim().starts_with("AGE-SECRET-KEY-1") {
+        if !is_age_secret_key(age_secret_key) {
             return Err(CoreError::Validation(
                 "Invalid age secret key for SOPS decryption".to_string(),
             ));
@@ -534,15 +562,11 @@ fn validate_cli_path(path: &Path, label: &str) -> Result<String, CoreError> {
     Ok(s)
 }
 
-/// `age-keygen` flag (age 1.3+) that selects a classic X25519 key instead of a post-quantum one.
-const AGE_KEYGEN_CLASSIC_FLAG: &str = "-pq=false";
+/// `age-keygen` flag (age 1.3+) that selects a post-quantum hybrid key (the default from 1.4).
+const AGE_KEYGEN_PQ_FLAG: &str = "-pq";
 
-/// Whether `age-keygen` printed a post-quantum hybrid secret key (the default from age 1.4).
-fn is_post_quantum_keygen_output(stdout: &str) -> bool {
-    stdout
-        .lines()
-        .any(|line| line.trim().starts_with("AGE-SECRET-KEY-PQ-1"))
-}
+/// Shown when `age-keygen` is too old for post-quantum keys.
+const AGE_MIN_VERSION_HINT: &str = "age 1.3 or later is required for post-quantum keys";
 
 fn parse_age_keygen_output(stdout: &str, stderr: &str) -> Result<AgeKeyPair, CoreError> {
     let mut public_key: Option<String> = None;
@@ -554,18 +578,20 @@ fn parse_age_keygen_output(stdout: &str, stderr: &str) -> Result<AgeKeyPair, Cor
             public_key = Some(rest.trim().to_string());
         } else if let Some(rest) = trimmed.strip_prefix("Public key:") {
             public_key = Some(rest.trim().to_string());
-        } else if trimmed.starts_with("AGE-SECRET-KEY-1") {
+        } else if trimmed.starts_with(AGE_SECRET_KEY_PREFIX) {
             secret_key = Some(trimmed.to_string());
         }
     }
 
     let pub_key = public_key.ok_or_else(|| {
-        CoreError::Crypto("Failed to parse 'age1...' public key from age-keygen output".to_string())
+        CoreError::Crypto(format!(
+            "Failed to parse '{AGE_PUBLIC_KEY_PREFIX}...' public key from age-keygen output"
+        ))
     })?;
     let sec_key = secret_key.ok_or_else(|| {
-        CoreError::Crypto(
-            "Failed to parse 'AGE-SECRET-KEY-1...' secret key from age-keygen output".to_string(),
-        )
+        CoreError::Crypto(format!(
+            "Failed to parse post-quantum '{AGE_SECRET_KEY_PREFIX}...' secret key from age-keygen output ({AGE_MIN_VERSION_HINT})"
+        ))
     })?;
 
     AgeKeyPair::new(pub_key, sec_key)
@@ -631,19 +657,25 @@ impl Drop for ScopedTempFile {
 mod tests {
     use super::*;
 
+    /// Post-quantum recipient fixture (real ones are ~1,960 characters; only the shape matters).
     fn sample_age_pub() -> String {
         format!(
-            "age1{}",
+            "age1pq1{}",
             "ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p"
         )
     }
 
     fn sample_age_sec() -> String {
         format!(
-            "AGE-SECRET-KEY-1{}",
+            "AGE-SECRET-KEY-PQ-1{}",
             "GFPY0J9254PW3HYWW5AYYFG7ZQGVC7W3J2ELW8ZMRJ2KG5SFN9AQ5W2A0P"
         )
     }
+
+    /// Classic X25519 keys (age's pre-1.4 default), which Keel rejects.
+    const CLASSIC_AGE_PUB: &str = "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p";
+    const CLASSIC_AGE_SEC: &str =
+        "AGE-SECRET-KEY-1GFPY0J9254PW3HYWW5AYYFG7ZQGVC7W3J2ELW8ZMRJ2KG5SFN9AQ5W2A0P";
 
     #[test]
     fn test_envelope_crypto_roundtrip_and_tamper_detection() {
@@ -810,7 +842,7 @@ mod tests {
         let sample_pub = sample_age_pub();
         let sample_sec = sample_age_sec();
         let keygen_script = format!(
-            "#!/bin/sh\necho \"# created: 2026-11-14T00:00:00Z\"\necho \"# public key: {}\"\necho \"{}\"\n",
+            "#!/bin/sh\n[ \"$1\" = \"-pq\" ] || exit 9\necho \"# created: 2026-11-14T00:00:00Z\"\necho \"# public key: {}\"\necho \"{}\"\n",
             sample_pub, sample_sec
         );
         let sops_script = "#!/bin/sh\nif [ \"$1\" = \"--encrypt\" ]; then\necho \"dbPassword: ENC[AES256_GCM,data:mock]\"\necho \"sops:\"\necho \"  version: 3.13.3\"\nexit 0\nfi\nif [ \"$1\" = \"--decrypt\" ] && [ -n \"$SOPS_AGE_KEY\" ]; then\necho \"dbPassword: super-secret-value\"\nexit 0\nfi\nexit 1\n";
@@ -903,24 +935,40 @@ mod tests {
     }
 
     #[test]
-    fn post_quantum_keygen_output_is_detected_and_never_parsed_as_a_classic_key() {
-        let pq = "# created: 2026-12-05T00:00:00Z\n# public key: age1pq1mockrecipient\nAGE-SECRET-KEY-PQ-1MOCKSECRET\n";
-        assert!(is_post_quantum_keygen_output(pq));
-        assert!(parse_age_keygen_output(pq, "").is_err());
+    fn only_post_quantum_age_keys_are_accepted() {
+        let pq = format!("# public key: {}\n{}\n", sample_age_pub(), sample_age_sec());
+        assert!(parse_age_keygen_output(&pq, "").is_ok());
+        assert!(is_age_public_key(&sample_age_pub()));
+        assert!(is_age_secret_key(&format!("  {}\n", sample_age_sec())));
 
-        let classic = format!("# public key: {}\n{}\n", sample_age_pub(), sample_age_sec());
-        assert!(!is_post_quantum_keygen_output(&classic));
-        assert!(parse_age_keygen_output(&classic, "").is_ok());
+        // Classic X25519 keys are refused everywhere: keygen output, keypairs, recipients.
+        let classic = format!("# public key: {CLASSIC_AGE_PUB}\n{CLASSIC_AGE_SEC}\n");
+        assert!(parse_age_keygen_output(&classic, "").is_err());
+        assert!(!is_age_public_key(CLASSIC_AGE_PUB));
+        assert!(!is_age_secret_key(CLASSIC_AGE_SEC));
+        assert!(AgeKeyPair::new(CLASSIC_AGE_PUB, CLASSIC_AGE_SEC).is_err());
+        assert!(AgeKeyPair::new(sample_age_pub(), CLASSIC_AGE_SEC).is_err());
+        assert!(AgeKeyPair::new(CLASSIC_AGE_PUB, sample_age_sec()).is_err());
+        let mixed = format!("{},{CLASSIC_AGE_PUB}", sample_age_pub());
+        assert!(
+            SopsManager::build_encrypt_args(&mixed, Path::new("tenants/acme/s.enc.yaml"), None)
+                .is_err()
+        );
+
+        // Bare prefixes and embedded whitespace are not keys.
+        assert!(!is_age_public_key(AGE_PUBLIC_KEY_PREFIX));
+        assert!(!is_age_secret_key(AGE_SECRET_KEY_PREFIX));
+        assert!(!is_age_public_key("age1pq1abc def"));
     }
 
-    /// age 1.4+ prints a post-quantum key by default and a classic one with `-pq=false`.
+    /// `age-keygen -pq` (age 1.3+) prints a post-quantum key.
     #[cfg(unix)]
     #[tokio::test]
-    async fn generate_age_keypair_asks_for_a_classic_key_when_the_default_is_post_quantum() {
+    async fn generate_age_keypair_requests_a_post_quantum_key() {
         let sample_pub = sample_age_pub();
         let sample_sec = sample_age_sec();
         let script = format!(
-            "#!/bin/sh\nif [ \"$1\" = \"-pq=false\" ]; then\necho \"# public key: {sample_pub}\"\necho \"{sample_sec}\"\nelse\necho \"# public key: age1pq1mockrecipient\"\necho \"AGE-SECRET-KEY-PQ-1MOCKSECRET\"\nfi\n"
+            "#!/bin/sh\nif [ \"$1\" = \"-pq\" ]; then\necho \"# public key: {sample_pub}\"\necho \"{sample_sec}\"\nelse\necho \"# public key: {CLASSIC_AGE_PUB}\"\necho \"{CLASSIC_AGE_SEC}\"\nfi\n"
         );
         let (temp_dir, mock_keygen) = write_mock_age_keygen(&script).await;
 
@@ -932,21 +980,21 @@ mod tests {
         let _ = tokio::fs::remove_dir_all(&temp_dir).await;
     }
 
-    /// age before 1.3 has no `-pq` flag and fails on it, so a classic default must be used as is.
+    /// age before 1.3 has no `-pq` flag: the error names the required version.
     #[cfg(unix)]
     #[tokio::test]
-    async fn generate_age_keypair_passes_no_flag_when_the_default_is_classic() {
-        let sample_pub = sample_age_pub();
-        let sample_sec = sample_age_sec();
-        let script = format!(
-            "#!/bin/sh\nif [ \"$#\" -ne 0 ]; then\necho \"flag provided but not defined: $1\" >&2\nexit 2\nfi\necho \"# public key: {sample_pub}\"\necho \"{sample_sec}\"\n"
-        );
-        let (temp_dir, mock_keygen) = write_mock_age_keygen(&script).await;
+    async fn generate_age_keypair_reports_an_age_too_old_for_post_quantum_keys() {
+        let script = "#!/bin/sh\nif [ \"$#\" -ne 0 ]; then\necho \"flag provided but not defined: $1\" >&2\nexit 2\nfi\necho \"# public key: age1classic\"\necho \"AGE-SECRET-KEY-1CLASSIC\"\n";
+        let (temp_dir, mock_keygen) = write_mock_age_keygen(script).await;
 
         let manager = SopsManager::with_binaries("sops", &mock_keygen);
-        let kp = manager.generate_age_keypair().await.unwrap();
-        assert_eq!(kp.public_key, sample_pub);
-        assert_eq!(kp.secret_key(), sample_sec);
+        let err = manager
+            .generate_age_keypair()
+            .await
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("age 1.3 or later"), "{err}");
+        assert!(!err.contains("AGE-SECRET-KEY-1CLASSIC"), "{err}");
 
         let _ = tokio::fs::remove_dir_all(&temp_dir).await;
     }
@@ -978,8 +1026,8 @@ mod tests {
 
         let manager = SopsManager::with_binaries(local_sops, local_keygen);
         let keypair = manager.generate_age_keypair().await.unwrap();
-        assert!(keypair.public_key.starts_with("age1"));
-        assert!(keypair.secret_key().starts_with("AGE-SECRET-KEY-1"));
+        assert!(keypair.public_key.starts_with(AGE_PUBLIC_KEY_PREFIX));
+        assert!(keypair.secret_key().starts_with(AGE_SECRET_KEY_PREFIX));
 
         let plaintext = "apiToken: s3cr3t-token-value\nnested:\n  password: p4ssw0rd\n";
         let encrypted = manager
@@ -1001,9 +1049,9 @@ mod tests {
 
     #[test]
     fn k8s_secret_encrypt_args_keep_metadata_plaintext() {
-        let pk = "age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p";
+        let pk = sample_age_pub();
         let args =
-            SopsManager::build_k8s_secret_encrypt_args(pk, Path::new("tenants/acme/s.enc.yaml"))
+            SopsManager::build_k8s_secret_encrypt_args(&pk, Path::new("tenants/acme/s.enc.yaml"))
                 .unwrap();
         let pos = |flag: &str| args.iter().position(|a| a == flag).unwrap();
         assert_eq!(
