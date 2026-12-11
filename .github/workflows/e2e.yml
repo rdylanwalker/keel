@@ -24,12 +24,6 @@ on:
 
 permissions: {}
 
-env:
-  # Helm CLI for the live suites, installed with the get-helm-4 script from the same tag
-  # (checksum-verified). Renovate updates the `# renovate:` annotated value.
-  # renovate: datasource=github-releases depName=helm/helm
-  HELM_VERSION: v4.3.3
-
 jobs:
   e2e-mocked:
     name: Playwright E2E Suite (Mocked)
@@ -47,15 +41,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup-tools
         with:
-          version: 12
+          tools: node pnpm sops age
+      # Node and pnpm come from mise.toml (setup-tools); without `node-version` this step only
+      # restores and saves the package-manager cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
           cache: 'pnpm'
           cache-dependency-path: e2e/pnpm-lock.yaml
-      - uses: ./.github/actions/setup-sops-age
       - name: Build UI & Keel Binary
         run: |
           pnpm --dir ui install --frozen-lockfile
@@ -96,25 +90,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup-tools
         with:
-          version: 12
+          tools: node pnpm sops age kind kubectl helm pulumi
+      # Node and pnpm come from mise.toml (setup-tools); without `node-version` this step only
+      # restores and saves the package-manager cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
           cache: 'pnpm'
           cache-dependency-path: e2e/pnpm-lock.yaml
-      - uses: ./.github/actions/setup-sops-age
-      - name: Install kind, kubectl, helm, pulumi
-        run: |
-          curl -fsSL https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64 -o /tmp/kind
-          sudo install -m 0755 /tmp/kind /usr/local/bin/kind
-          curl -fsSL "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" -o /tmp/kubectl
-          sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
-          curl -fsSL "https://raw.githubusercontent.com/helm/helm/${HELM_VERSION}/scripts/get-helm-4" | DESIRED_VERSION="${HELM_VERSION}" bash
-          curl -fsSL https://get.pulumi.com | sh
-          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
-          rm -f /tmp/kind /tmp/kubectl
       - name: Build UI & Keel Binary
         run: |
           pnpm --dir ui install --frozen-lockfile
@@ -156,25 +140,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup-tools
         with:
-          version: 12
+          tools: node pnpm sops age kind kubectl helm pulumi
+      # Node and pnpm come from mise.toml (setup-tools); without `node-version` this step only
+      # restores and saves the package-manager cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
           cache: 'pnpm'
           cache-dependency-path: e2e/pnpm-lock.yaml
-      - uses: ./.github/actions/setup-sops-age
-      - name: Install kind, kubectl, helm, pulumi
-        run: |
-          curl -fsSL https://kind.sigs.k8s.io/dl/latest/kind-linux-amd64 -o /tmp/kind
-          sudo install -m 0755 /tmp/kind /usr/local/bin/kind
-          curl -fsSL "https://dl.k8s.io/release/$(curl -fsSL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" -o /tmp/kubectl
-          sudo install -m 0755 /tmp/kubectl /usr/local/bin/kubectl
-          curl -fsSL "https://raw.githubusercontent.com/helm/helm/${HELM_VERSION}/scripts/get-helm-4" | DESIRED_VERSION="${HELM_VERSION}" bash
-          curl -fsSL https://get.pulumi.com | sh
-          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
-          rm -f /tmp/kind /tmp/kubectl
       - name: Build UI & Keel Binary
         run: |
           pnpm --dir ui install --frozen-lockfile
@@ -211,18 +185,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: stable
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup-tools
         with:
-          version: 12
+          tools: node pnpm pulumi
+      # Node and pnpm come from mise.toml (setup-tools); without `node-version` this step only
+      # restores and saves the package-manager cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
           cache: 'pnpm'
           cache-dependency-path: e2e/pnpm-lock.yaml
-      - name: Install Pulumi CLI
-        run: |
-          curl -fsSL https://get.pulumi.com | sh
-          echo "$HOME/.pulumi/bin" >> "$GITHUB_PATH"
       - name: Build UI & Keel Binary
         run: |
           pnpm --dir ui install --frozen-lockfile

@@ -1,0 +1,26 @@
+name: Setup pinned tools
+description: >-
+  Install tools from the repository mise.toml at the exact versions and per-platform checksums
+  recorded in mise.lock (`mise install --locked <tools>`). One source of tool versions for
+  contributors, CI and Renovate.
+inputs:
+  tools:
+    description: Space-separated mise.toml tool names to install, e.g. "node pnpm" or "sops age".
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      with:
+        # The mise binary is downloaded from its GitHub release and verified against the signed
+        # checksums. Renovate updates the `# renovate:` annotated value.
+        # renovate: datasource=github-releases depName=jdx/mise
+        version: v2026.12.6
+        # mise.lock exists, so the action adds `--locked`: every download must match its checksum.
+        install_args: ${{ inputs.tools }}
+        # Only the installed tools' own directories go on PATH (no shims), so the tools also work
+        # from other directories and a fresh HOME (README Quick Start job).
+        add_shims_to_path: false
+    - name: Show tool versions
+      shell: bash
+      run: mise ls --current

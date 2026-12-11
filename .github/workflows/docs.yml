@@ -12,10 +12,6 @@ on:
 
 permissions: {}
 
-env:
-  # renovate: datasource=crate depName=mdbook
-  MDBOOK_VERSION: 0.5.4
-
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -32,9 +28,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: ./.github/actions/setup-tools
         with:
-          tool: mdbook@${{ env.MDBOOK_VERSION }}
+          tools: mdbook
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         with:

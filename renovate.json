@@ -95,7 +95,7 @@
       "automerge": true
     },
     {
-      "description": "Group the optional contributor toolchain (mise.toml + mise.lock checksums); keep sops/age in step with .github/actions/setup-sops-age",
+      "description": "Group the CLI toolchain (mise.toml + mise.lock checksums), the single source of tool versions for contributors and CI (.github/actions/setup-tools)",
       "matchManagers": [
         "mise"
       ],
@@ -339,6 +339,16 @@
       ],
       "matchStrings": [
         "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>\\S+?)(?: versioning=(?<versioning>\\S+?))?\\s+(?:ARG )?[A-Z0-9_]+(?:=|: )\"?(?<currentValue>[^\\s\"]+)\"?"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "The mise binary version in the setup-tools composite action, annotated with `# renovate: datasource=... depName=...` on the line above the `version:` input",
+      "managerFilePatterns": [
+        "/^\\.github/actions/[^/]+/action\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>\\S+?)\\s+version: \"?(?<currentValue>[^\\s\"]+)\"?"
       ]
     },
     {
