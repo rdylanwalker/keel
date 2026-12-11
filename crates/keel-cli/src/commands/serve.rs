@@ -854,6 +854,13 @@ async fn serve_built_state(
 /// `kubectl port-forward` children; otherwise they outlive the server and keep holding
 /// `127.0.0.1:8888`/`:3000`.
 pub async fn execute_serve(args: &ServeArgs) -> Result<String, CliError> {
+    // Warn only: the server still serves read paths, and the affected requests report the
+    // misconfiguration themselves.
+    let report =
+        keel_core::prerequisites::preflight(&keel_core::prerequisites::serve_requirements()).await;
+    for problem in report.blocking.iter().chain(&report.warnings) {
+        tracing::warn!("{problem}");
+    }
     let addr = execute_serve_until(args, super::signal::shutdown_signal()).await?;
     Ok(format!("Keel server on {addr} shut down cleanly."))
 }
