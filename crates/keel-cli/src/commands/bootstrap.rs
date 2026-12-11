@@ -2172,7 +2172,29 @@ pub async fn execute_bootstrap_init(
     let cfg = args.to_bootstrap_config();
     cfg.validate()?;
     let target = bootstrap_target_factory(cfg.target)?;
+    if !args.skip_core_install {
+        check_bootstrap_prerequisites(cfg.target).await?;
+    }
     execute_bootstrap_init_with_target(args, target.as_ref()).await
+}
+
+/// Fails before any infrastructure is created when a tool a full bootstrap runs is missing or
+/// too old (all problems at once); optional tools only warn.
+async fn check_bootstrap_prerequisites(
+    target: keel_core::BootstrapTargetKind,
+) -> Result<(), CliError> {
+    let report = keel_core::prerequisites::preflight(
+        &keel_core::prerequisites::bootstrap_init_requirements(target),
+    )
+    .await;
+    for warning in &report.warnings {
+        eprintln!("warning: {warning}");
+    }
+    if report.is_ok() {
+        Ok(())
+    } else {
+        Err(CliError::Execution(report.blocking_message()))
+    }
 }
 
 fn format_bootstrap_init_summary(

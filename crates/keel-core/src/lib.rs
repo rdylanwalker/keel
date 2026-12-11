@@ -10,6 +10,7 @@ mod crypto;
 mod kustomize;
 mod management_addon;
 mod models;
+pub mod prerequisites;
 mod secret_heuristic;
 mod secret_schema;
 pub mod yaml;
