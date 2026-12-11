@@ -1,10 +1,11 @@
-# Contributor toolchain (optional): `mise install` puts these exact versions on PATH inside the
-# repository. Installing the tools any other way works too; CONTRIBUTING.md lists the minimums,
-# and `keel bootstrap init` / `keel serve` check the ones they run.
+# Single source of CLI tool versions for contributors and CI. Contributors (optional): `mise install`
+# puts these exact versions on PATH inside the repository; installing the tools any other way works
+# too (CONTRIBUTING.md lists the minimums, and `keel bootstrap init` / `keel serve` check the ones
+# they run). CI: `.github/actions/setup-tools` installs the tools each job needs with
+# `mise install --locked`, so every download must match its checksum in `mise.lock`.
 #
-# Versions match CI where CI pins them (sops, age, helm, mdbook, Node 26, pnpm 12). Renovate's
-# `mise` manager bumps this file; `mise.lock` records per-platform checksums. Rust stays with
-# rustup (`rustup` + the stable toolchain, as CI uses).
+# Renovate's `mise` manager bumps this file and regenerates `mise.lock`. Rust stays with rustup
+# (the stable toolchain, as CI uses).
 
 [tools]
 node = "26.15.0"

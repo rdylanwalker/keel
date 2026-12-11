@@ -769,7 +769,7 @@ flowchart TD
    * **Frontend & E2E Static Quality:** `prettier --check` (formatting across TypeScript, TSX, JSON, YAML, and Markdown), `eslint` (TypeScript/React/Playwright lint rules), `tsc --noEmit` (strict TypeScript typechecking), and `pnpm --dir ui test:unit --coverage` (`vitest`) enforcing $\ge 80\%$ line coverage.
    * **Mocked Playwright E2E:** Executes headless Chromium Playwright tests (`pnpm --dir e2e test`) verifying catalog wizards, dynamic forms, PR proposals, diff viewer, and UI routes with zero cluster overhead.
    * **Documentation:** `mdbook build` ensuring the user guide compiles (link checking is not automated; see §9.5).
-   * **SOPS/age:** installs pinned, checksum-verified `sops` (`v3.13.3`) and `age` (`v1.3.2`) and runs the Rust tests with `KEEL_REQUIRE_SOPS=1`, so the real SOPS round-trip test cannot silently skip.
+   * **SOPS/age:** installs the `sops` and `age` pinned in `mise.toml` (checksum-verified against `mise.lock`) and runs the Rust tests with `KEEL_REQUIRE_SOPS=1`, so the real SOPS round-trip test cannot silently skip.
    * **Release Config:** installs the pinned `release/` toolchain (`npm ci --ignore-scripts`) and runs `release/verify-release-config.mjs`, asserting release-note section order, hidden types and per-type version bumps (§9.3).
    * **Container:** builds the `Dockerfile` (`linux/amd64`, static musl via `cargo-zigbuild`, no push) and smoke-tests `keel --version` and `git --version` in the image, so Dockerfile/musl breakage is caught before a release is tagged.
 2. **`e2e.yml` (Live Cluster & Cloud Verification):**
@@ -788,7 +788,7 @@ flowchart TD
      * `image` builds the repository `Dockerfile` with buildx for `linux/amd64,linux/arm64`, pushes `ghcr.io/<owner>/keel:<version>` and `:latest` with SBOM and `mode=max` provenance attestations, and **Cosign keyless**-signs the pushed digest (`id-token: write`).
      * `publish-release` builds the mdBook HTML archive and a CycloneDX source SBOM (`anchore/sbom-action`), writes `keel-image.txt` (image reference with digest) and `SHA256SUMS`, `cosign sign-blob --bundle`s every asset into `<asset>.sigstore.json`, uploads `keel-{linux-amd64,linux-arm64,darwin-arm64}.tar.gz`, `keel-windows-amd64.zip`, `keel-ui.tar.gz`, `keel-docs.tar.gz`, `keel-sbom.cdx.json`, `keel-image.txt`, `SHA256SUMS`, and the bundles, then un-drafts the release. All assets are attached by this one job; any failure leaves the release as a draft.
    * **Container image (`Dockerfile`):** multi-stage: `ui-build` (Node + pnpm, frozen lockfile) → `rust-build` (static musl `keel` cross-compiled with `cargo-zigbuild` on the build platform, `--locked`) → default `runtime` target on Chainguard `wolfi-base` as UID/GID `65532` with the `git`, `ssh`, `sops`, and `age-keygen` CLIs `keel serve` invokes. `ENTRYPOINT ["/usr/local/bin/keel"]`, default `CMD ["serve","--bind","0.0.0.0:8080"]` (overridable). A binary-only `static` target (`gcr.io/distroless/static:nonroot`) is available for CLI use; it cannot run `keel serve`. `ci.yml` builds and smoke-tests the `linux/amd64` image on every PR.
-   * **Supply-chain pinning:** all actions are pinned to full commit SHAs with `# vX.Y.Z` comments; base images are pinned by digest; release tools (mdbook, cargo-edit, cargo-zigbuild, Zig, Cosign, pnpm) are pinned to exact versions; `.github/actionlint.yaml` configures `actionlint`.
+   * **Supply-chain pinning:** all actions are pinned to full commit SHAs with `# vX.Y.Z` comments; base images are pinned by digest; CLI tools come from one source, `mise.toml` + `mise.lock` (node, pnpm, mdbook, sops, age, kind, kubectl, helm, pulumi), installed by the `.github/actions/setup-tools` composite action (`jdx/mise-action`, `mise install --locked <tools>`, so every download must match its per-platform checksum); the remaining release tools (cargo-edit, cargo-zigbuild, Zig, Cosign) are pinned to exact versions in workflow `env`; `.github/actionlint.yaml` configures `actionlint`.
 4. **`docs.yml`:** deploys the mdBook site to GitHub Pages on pushes to `main` touching `docs/**`, `book.toml`, or `mermaid*.js` (and on `workflow_dispatch`).
 
 ### 9.3 `semantic-release` Configuration (`.releaserc.json`)
@@ -1175,7 +1175,6 @@ Configured to run weekly, group ecosystem updates logically to minimize PR noise
 ### 9.5 Known Gaps (Release & Supply Chain)
 Tracked against the target design above; not yet implemented:
 * **No admission-time signature verification:** release images are Cosign-signed, but no Kyverno `verifyImages` policy enforces signatures before deployment (NFR-SEC-06).
-* **Live E2E installers are mostly not pinned:** `e2e.yml` installs `kind`/`kubectl` "latest", Pulumi via `get.pulumi.com`, and an older `sops` without checksum verification. Only Helm is pinned (`HELM_VERSION`, Renovate-annotated, installed checksum-verified by the same tag's `get-helm-4` script).
 * **Zig is bumped manually** (its SHA-256s live in the `Dockerfile`), not by Renovate.
 * **No automated docs link check** in CI.
 

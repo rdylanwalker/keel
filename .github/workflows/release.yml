@@ -13,8 +13,6 @@ concurrency:
 
 env:
   # Pinned release tooling (SDD §9.2). Renovate updates the `# renovate:` annotated values.
-  # renovate: datasource=crate depName=mdbook
-  MDBOOK_VERSION: 0.5.4
   # renovate: datasource=crate depName=cargo-edit
   CARGO_EDIT_VERSION: 0.13.14
   # renovate: datasource=crate depName=cargo-zigbuild
@@ -63,9 +61,13 @@ jobs:
       - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
         with:
           tool: cargo-edit@${{ env.CARGO_EDIT_VERSION }}
+      - uses: ./.github/actions/setup-tools
+        with:
+          tools: node
+      # Node and pnpm come from mise.toml (setup-tools); without `node-version` this step only
+      # restores and saves the package-manager cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
           cache: npm
           cache-dependency-path: release/package-lock.json
       - name: Install Pinned Release Tooling (release/package-lock.json)
@@ -111,12 +113,13 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.tag }}
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: ./.github/actions/setup-tools
         with:
-          version: 12
+          tools: node pnpm
+      # Node and pnpm come from mise.toml (setup-tools); without `node-version` this step only
+      # restores and saves the package-manager cache.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 26
           cache: 'pnpm'
           cache-dependency-path: ui/pnpm-lock.yaml
       - name: Build UI
@@ -301,9 +304,9 @@ jobs:
         with:
           ref: ${{ needs.release.outputs.tag }}
           persist-credentials: false
-      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+      - uses: ./.github/actions/setup-tools
         with:
-          tool: mdbook@${{ env.MDBOOK_VERSION }}
+          tools: mdbook
       - name: Download Release Assets
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
