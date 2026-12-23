@@ -1,3 +1,23 @@
+## [0.18.0](https://github.com/rdylanwalker/keel/compare/v0.17.0...v0.18.0) (2026-12-23)
+
+### ⚠ BREAKING CHANGES
+
+* **catalog:** cluster blueprints no longer offer Kubernetes 1.33 and now
+  default to 1.37 instead of 1.35. An existing EKS, GKE or AKS cluster that relies on the
+  default is upgraded on its next change: set `kubernetesVersion` to its current
+  version first to stay on it.
+
+### Features
+
+* **catalog:** default every cluster blueprint to Kubernetes 1.37 ([a972597](https://github.com/rdylanwalker/keel/commit/a972597de78beb1a30ca058642fd71206b13ea56))
+* **catalog:** drop Kubernetes 1.33 from the cluster blueprints ([f074f0e](https://github.com/rdylanwalker/keel/commit/f074f0e03b730c75a2feaf0d149be1e2364a5118))
+
+### Bug Fixes
+
+* **deps:** update cert-manager to v1.22.0 and pulumi-kubernetes-operator to 2.11.1 ([86b0e94](https://github.com/rdylanwalker/keel/commit/86b0e9481b24da502f3bbab51addbf00d7dd2567))
+* **deps:** update helm charts (forgejo 17.3.5, envoy-gateway 1.10.1, prometheus 31.3.1, seaweedfs 4.58.0) and stage 0 images ([a70b9fd](https://github.com/rdylanwalker/keel/commit/a70b9fd1ce67252904d50a287cffa78747489809))
+* **deps:** update rust crates (russh 0.67, jsonschema 0.67, noyalib 0.0.65) and refresh Cargo.lock ([573c7ef](https://github.com/rdylanwalker/keel/commit/573c7ef86f4d602e82c5b70a335328251da4419b))
+
 ## [0.17.0](https://github.com/rdylanwalker/keel/compare/v0.16.3...v0.17.0) (2026-12-11)
 
 ### ⚠ BREAKING CHANGES
