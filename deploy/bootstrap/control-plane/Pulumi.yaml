@@ -306,7 +306,7 @@ resources:
       name: s3-state-backend
       chart: seaweedfs
       # renovate: datasource=helm depName=seaweedfs registryUrl=https://seaweedfs.github.io/seaweedfs/helm
-      version: "4.56.0"
+      version: "4.58.0"
       repositoryOpts:
         repo: https://seaweedfs.github.io/seaweedfs/helm
       namespace: keel-system
@@ -365,7 +365,7 @@ resources:
       name: envoy-gateway
       chart: oci://docker.io/envoyproxy/gateway-helm
       # renovate: datasource=docker depName=docker.io/envoyproxy/gateway-helm
-      version: "v1.10.0"
+      version: "v1.10.1"
       namespace: keel-system
       createNamespace: true
       waitForJobs: true
@@ -393,7 +393,7 @@ resources:
       name: prometheus
       chart: prometheus
       # renovate: datasource=helm depName=prometheus registryUrl=https://prometheus-community.github.io/helm-charts
-      version: "31.0.2"
+      version: "31.3.1"
       repositoryOpts:
         repo: https://prometheus-community.github.io/helm-charts
       namespace: keel-system

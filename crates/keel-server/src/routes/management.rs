@@ -1568,7 +1568,7 @@ spec:
         }
 
         // A Git-side bump does not make a rollback (another pod replacement) acceptable.
-        let bumped = seed.replace("version: \"17.3.3\"", "version: \"17.4.0\"");
+        let bumped = seed.replace("version: \"17.3.5\"", "version: \"17.4.0\"");
         assert_ne!(bumped, seed);
         tokio::fs::write(&path, &bumped).await.unwrap();
         commit_and_push(&state.git_runner, &workdir, "chore: bump forgejo").await;
@@ -1634,7 +1634,7 @@ spec:
         assert_eq!(hr.pointer("/spec/chart/spec/version").unwrap(), "17.4.0");
         assert_eq!(
             upgraded,
-            seed.replace("version: \"17.3.3\"", "version: \"17.4.0\"")
+            seed.replace("version: \"17.3.5\"", "version: \"17.4.0\"")
         );
 
         // Merge, then roll back: the seed comes back verbatim, protect label included.

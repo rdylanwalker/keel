@@ -12,7 +12,7 @@ spec:
     chart: gateway-helm
     repoURL: oci://docker.io/envoyproxy
     # renovate: datasource=docker depName=docker.io/envoyproxy/gateway-helm
-    version: "v1.10.0"
+    version: "v1.10.1"
   # The chart installs cluster-scoped resources (Gateway API + Envoy Gateway CRDs and a ClusterRole/Binding), so
   # it may only target a remote workload cluster (the management cluster runs catalog/core/envoy-gateway).
   placement:

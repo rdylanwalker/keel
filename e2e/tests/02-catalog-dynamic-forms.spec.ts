@@ -501,8 +501,8 @@ test.describe('02 - Catalog Dynamic Forms & PR Proposal Generation', () => {
       spec: { placement?: { scope?: string }; upstream: { version?: string } };
     }>;
     for (const [id, version] of [
-      ['forgejo', '17.3.3'],
-      ['seaweedfs', '4.56.0'],
+      ['forgejo', '17.3.5'],
+      ['seaweedfs', '4.58.0'],
     ]) {
       const app = apps.find((a) => a.metadata.id === id);
       expect(app?.metadata.runtime, id).toBe('helm');

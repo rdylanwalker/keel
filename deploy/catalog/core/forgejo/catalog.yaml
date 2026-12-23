@@ -19,7 +19,7 @@ spec:
     chart: oci://code.forgejo.org/forgejo-helm/forgejo
     repoURL: oci://code.forgejo.org/forgejo-helm/forgejo
     # renovate: datasource=docker depName=code.forgejo.org/forgejo-helm/forgejo
-    version: "17.3.3"
+    version: "17.3.5"
   progressiveDelivery:
     flaggerSupported: false
     defaultCanary: false

@@ -10075,7 +10075,7 @@ async fn test_forgejo_catalog_app_renders_helm_release_with_encrypted_secrets() 
     let hr = read_yaml(&dir.join("helmrelease.yaml"));
     assert_eq!(hr["metadata"]["name"], "git");
     assert_eq!(hr["spec"]["chart"]["spec"]["chart"], "forgejo");
-    assert_eq!(hr["spec"]["chart"]["spec"]["version"], "17.3.3");
+    assert_eq!(hr["spec"]["chart"]["spec"]["version"], "17.3.5");
     assert_eq!(
         hr["metadata"]["annotations"]["keel.io/route-hostnames"],
         "git.acme.example"
@@ -10479,7 +10479,7 @@ async fn test_seaweedfs_catalog_app_renders_helm_release() {
 
     let hr = read_yaml(&dir.join("helmrelease.yaml"));
     assert_eq!(hr["spec"]["chart"]["spec"]["chart"], "seaweedfs");
-    assert_eq!(hr["spec"]["chart"]["spec"]["version"], "4.56.0");
+    assert_eq!(hr["spec"]["chart"]["spec"]["version"], "4.58.0");
     assert!(hr["metadata"].get("annotations").is_none());
     let values = &hr["spec"]["values"];
     assert_eq!(
