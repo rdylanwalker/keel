@@ -793,7 +793,7 @@ flowchart TD
 
 ### 9.3 `semantic-release` Configuration (`.releaserc.json`)
 
-Both the commit analyzer and the release-notes generator use the `conventionalcommits` preset (`conventional-changelog-conventionalcommits`, pinned in `release/package.json`). The preset renders the `⚠ BREAKING CHANGES` note group first and then sorts commit groups in `presetConfig.types` order, so every release note and `CHANGELOG.md` entry reads **⚠ BREAKING CHANGES → Features → Bug Fixes → Performance Improvements → Reverts**. `docs`, `style`, `chore`, `refactor`, `test`, `build` and `ci` commits are hidden from the notes (they still appear if they carry a `BREAKING CHANGE`). The preset stays on 9.x while the stable `@semantic-release/release-notes-generator` (14.x) bundles `conventional-changelog-writer` 8; preset 10.x needs writer 9. Entries written before this ordering change are left as they are. `releaseRules` keeps breaking changes on a **minor** bump while Keel is pre-1.0 and adds `{ "type": "revert", "release": "patch" }` so hand-written `revert:` commits release a patch just like `git revert` commits (whose `This reverts commit <sha>.` body matches the analyzer's default revert rule). `release/verify-release-config.mjs` runs in CI (`ci.yml` *Release Config*) against the pinned `release/` toolchain, resolving plugins the same way `semantic-release` does at runtime, and asserts the note section order, the hidden types and the analyzer's bump per commit type, so Renovate updates to the release tooling cannot silently change either. The release-notes generator sets two parser options: `issuePrefixes: ["GH-"]`, so `#N` in a commit body (for example numbered review findings) is not rendered as an issue reference, and `commentChar: "Co-Authored-By:"`, which drops that trailer line before parsing; otherwise the parser keeps every line after a `BREAKING CHANGE:` footer, trailer included, in the note. The verifier checks both.
+Both the commit analyzer and the release-notes generator use the `conventionalcommits` preset (`conventional-changelog-conventionalcommits`, pinned in `release/package.json`). The preset renders the `⚠ BREAKING CHANGES` note group first and then sorts commit groups in `presetConfig.types` order, so every release note and `CHANGELOG.md` entry reads **⚠ BREAKING CHANGES → Features → Bug Fixes → Performance Improvements → Reverts**. `docs`, `style`, `chore`, `refactor`, `test`, `build` and `ci` commits are hidden from the notes (they still appear if they carry a `BREAKING CHANGE`). Preset 10.x hides a type with `"effect": "hidden"` (9.x used `"hidden": true`, which 10.x ignores) and needs `conventional-changelog-writer` 9, which `@semantic-release/release-notes-generator` bundles from 15.x. Entries written before this ordering change are left as they are. `releaseRules` keeps breaking changes on a **minor** bump while Keel is pre-1.0 and adds `{ "type": "revert", "release": "patch" }` so hand-written `revert:` commits release a patch just like `git revert` commits (whose `This reverts commit <sha>.` body matches the analyzer's default revert rule). `release/verify-release-config.mjs` runs in CI (`ci.yml` *Release Config*) against the pinned `release/` toolchain, resolving plugins the same way `semantic-release` does at runtime, and asserts the note section order, the hidden types and the analyzer's bump per commit type, so Renovate updates to the release tooling cannot silently change either. The release-notes generator sets two parser options: `issuePrefixes: ["GH-"]`, so `#N` in a commit body (for example numbered review findings) is not rendered as an issue reference, and `commentChar: "Co-Authored-By:"`, which drops that trailer line before parsing; otherwise the parser keeps every line after a `BREAKING CHANGE:` footer, trailer included, in the note. The verifier checks both.
 
 ```json
 {
@@ -813,13 +813,13 @@ Both the commit analyzer and the release-notes generator use the `conventionalco
             { "type": "fix", "section": "Bug Fixes" },
             { "type": "perf", "section": "Performance Improvements" },
             { "type": "revert", "section": "Reverts" },
-            { "type": "docs", "section": "Documentation", "hidden": true },
-            { "type": "style", "section": "Styles", "hidden": true },
-            { "type": "chore", "section": "Miscellaneous Chores", "hidden": true },
-            { "type": "refactor", "section": "Code Refactoring", "hidden": true },
-            { "type": "test", "section": "Tests", "hidden": true },
-            { "type": "build", "section": "Build System", "hidden": true },
-            { "type": "ci", "section": "Continuous Integration", "hidden": true }
+            { "type": "docs", "section": "Documentation", "effect": "hidden" },
+            { "type": "style", "section": "Styles", "effect": "hidden" },
+            { "type": "chore", "section": "Miscellaneous Chores", "effect": "hidden" },
+            { "type": "refactor", "section": "Code Refactoring", "effect": "hidden" },
+            { "type": "test", "section": "Tests", "effect": "hidden" },
+            { "type": "build", "section": "Build System", "effect": "hidden" },
+            { "type": "ci", "section": "Continuous Integration", "effect": "hidden" }
           ]
         }
       }
@@ -835,13 +835,13 @@ Both the commit analyzer and the release-notes generator use the `conventionalco
             { "type": "fix", "section": "Bug Fixes" },
             { "type": "perf", "section": "Performance Improvements" },
             { "type": "revert", "section": "Reverts" },
-            { "type": "docs", "section": "Documentation", "hidden": true },
-            { "type": "style", "section": "Styles", "hidden": true },
-            { "type": "chore", "section": "Miscellaneous Chores", "hidden": true },
-            { "type": "refactor", "section": "Code Refactoring", "hidden": true },
-            { "type": "test", "section": "Tests", "hidden": true },
-            { "type": "build", "section": "Build System", "hidden": true },
-            { "type": "ci", "section": "Continuous Integration", "hidden": true }
+            { "type": "docs", "section": "Documentation", "effect": "hidden" },
+            { "type": "style", "section": "Styles", "effect": "hidden" },
+            { "type": "chore", "section": "Miscellaneous Chores", "effect": "hidden" },
+            { "type": "refactor", "section": "Code Refactoring", "effect": "hidden" },
+            { "type": "test", "section": "Tests", "effect": "hidden" },
+            { "type": "build", "section": "Build System", "effect": "hidden" },
+            { "type": "ci", "section": "Continuous Integration", "effect": "hidden" }
           ]
         }
       }
