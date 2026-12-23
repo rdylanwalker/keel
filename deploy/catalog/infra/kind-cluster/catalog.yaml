@@ -35,7 +35,7 @@ spec:
         type: string
         title: Kubernetes Version
         description: Upstream kindest/node Kubernetes image version tag.
-        default: v1.35.8
+        default: v1.37.0
         enum:
           - v1.37.0
           - v1.36.4

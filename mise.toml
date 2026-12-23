@@ -18,7 +18,7 @@ sops = "3.13.3"
 age = "1.4.0"
 
 # Bootstrap and live E2E
-kubectl = "1.36.8" # within one minor of the default kind node (v1.35)
+kubectl = "1.38.0" # within one minor of the default Kubernetes version (v1.37)
 kind = "0.33.0"
 helm = "4.3.3"
 pulumi = "3.282.0"

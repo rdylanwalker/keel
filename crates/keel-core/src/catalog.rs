@@ -2288,9 +2288,10 @@ spec:
                     .and_then(|v| v.as_str())
                     .expect("Cluster blueprint must define properties.kubernetesVersion.default");
                 assert!(
-                    k8s_version_default.starts_with("1.35")
-                        || k8s_version_default.starts_with("v1.35"),
-                    "Expected cluster blueprint {} kubernetesVersion default to be 1.35.x, got {k8s_version_default}",
+                    k8s_version_default
+                        .trim_start_matches('v')
+                        .starts_with("1.37"),
+                    "Expected cluster blueprint {} kubernetesVersion default to be 1.37.x, got {k8s_version_default}",
                     bp.metadata.id
                 );
 
@@ -2301,9 +2302,10 @@ spec:
                     .and_then(|d| d.as_str())
                     .expect("Cluster Pulumi.yaml must define config.kubernetesVersion.default");
                 assert!(
-                    pulumi_k8s_default.starts_with("1.35")
-                        || pulumi_k8s_default.starts_with("v1.35"),
-                    "Expected Pulumi.yaml {} config.kubernetesVersion.default to be 1.35.x, got {pulumi_k8s_default}",
+                    pulumi_k8s_default
+                        .trim_start_matches('v')
+                        .starts_with("1.37"),
+                    "Expected Pulumi.yaml {} config.kubernetesVersion.default to be 1.37.x, got {pulumi_k8s_default}",
                     bp.metadata.id
                 );
 

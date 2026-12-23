@@ -82,8 +82,9 @@ spec:
         type: string
         title: Kubernetes Version (k3s channel)
         description: k3s release channel; the latest k3s patch release of that Kubernetes minor is installed. Applies only when the cluster is created; changing it later does not upgrade k3s.
-        default: v1.35
+        default: v1.37
         enum:
+          - v1.37
           - v1.36
           - v1.35
           - v1.34

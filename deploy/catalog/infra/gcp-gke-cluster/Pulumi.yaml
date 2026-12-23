@@ -13,7 +13,7 @@ config:
     default: us-central1-a
   kubernetesVersion:
     type: string
-    default: "1.35"
+    default: "1.37"
   machineType:
     type: string
     default: e2-medium

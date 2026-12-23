@@ -104,7 +104,7 @@ spec:
       kubernetesVersion:
         type: string
         title: Kubernetes Version
-        default: v1.35.8
+        default: v1.37.0
         enum: [v1.37.0, v1.36.4, v1.35.8, v1.34.11, v1.33.12]
       workerCount:
         type: integer
@@ -132,7 +132,7 @@ config:
     default: workload-dev
   kubernetesVersion:
     type: string
-    default: v1.35.8
+    default: v1.37.0
   workerCount:
     type: integer
     default: 1
@@ -1048,7 +1048,7 @@ Seeded as `catalog/infra/proxmox-k3s-cluster/`. It clones one VM from a cloud-in
 - **Template:** the same as for Stage 0: a cloud-init image with `qemu-guest-agent` installed and enabled, boot disk on `scsi0` (`diskInterface`), default VM ID `9000` (`templateVmId`). Proxmox VE picks the new VM's ID. Give the VM a DHCP reservation: the kubeconfig and the k3s certificate (`--tls-san`) use the address the guest agent reports for the first NIC.
 - **Credentials:** `PROXMOX_VE_ENDPOINT` and `PROXMOX_VE_API_TOKEN` are secret fields, injected into the workspace pod as environment variables of the same name. The token needs the privileges listed for [Stage 0](../getting-started/bootstrap.md#proxmox-ve---target-proxmox), including guest-agent read access. Turn on *Skip Proxmox VE TLS Verification* (`proxmoxInsecure`) for a self-signed API certificate.
 - **SSH:** the program generates an ED25519 key pair (`tls:index:PrivateKey`) that only lives in the encrypted Stack state; its public key and your *Operator SSH Public Key* are added for `sshUser` (default `keel`) through the VM's cloud-init drive. `k3s` is installed once: later edits to the install script or a new DHCP lease do not re-run it.
-- **Kubernetes version:** `kubernetesVersion` is a k3s release channel (`v1.35` installs the latest `v1.35.x+k3s` release). It applies only when the cluster is created: the install step ignores later changes, so editing it on an existing instance shows no diff in the preview, merges cleanly and leaves k3s at its original version. Upgrade k3s on the node yourself (for example with the [k3s system-upgrade-controller](https://docs.k3s.io/upgrades/automated)), or create a new instance.
+- **Kubernetes version:** `kubernetesVersion` is a k3s release channel (`v1.37` installs the latest `v1.37.x+k3s` release). It applies only when the cluster is created: the install step ignores later changes, so editing it on an existing instance shows no diff in the preview, merges cleanly and leaves k3s at its original version. Upgrade k3s on the node yourself (for example with the [k3s system-upgrade-controller](https://docs.k3s.io/upgrades/automated)), or create a new instance.
 - **Kubeconfig:** the `kubeconfig` output and the `<instance>-kubeconfig` Secret hold the k3s admin kubeconfig (a cluster-admin client certificate). The fetch step logs nothing, and its output is a Pulumi secret. The program also binds the tenant's `tenant-<id>-sa` identity to `cluster-admin` on the new cluster, as `kind-cluster` does, so Flux can impersonate it there.
 - **Network:** the PKO workspace pod must reach the Proxmox VE API and the VM on TCP `22` and `6443`; its NetworkPolicy allows private addresses on 22, 443, 6443 and 8006 only. Flux on the management cluster must reach the VM on `6443`. The program creates no host firewall, so SSH and the k3s API (whose admin kubeconfig is cluster-admin) are open to everything that can reach the VM's bridge or VLAN. That is wider than the cloud VM programs, whose security groups limit 22 and 6443 to `allowedManagementCidrs`. Put the VM on an isolated VLAN or add PVE firewall rules that admit 22 and 6443 only from the PKO workspace and Flux source addresses.
 
@@ -1139,8 +1139,9 @@ spec:
         type: string
         title: Kubernetes Version (k3s channel)
         description: k3s release channel; the latest k3s patch release of that Kubernetes minor is installed. Applies only when the cluster is created; changing it later does not upgrade k3s.
-        default: v1.35
+        default: v1.37
         enum:
+          - v1.37
           - v1.36
           - v1.35
           - v1.34
@@ -1242,7 +1243,7 @@ config:
   # does not upgrade k3s.
   kubernetesVersion:
     type: string
-    default: v1.35
+    default: v1.37
   proxmoxInsecure:
     type: boolean
     default: false

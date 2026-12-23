@@ -127,7 +127,7 @@ keel auth login
 
 <!-- quickstart:step workload run -->
 ```bash
-printf 'clusterName: workload-dev\nkubernetesVersion: v1.35.8\nworkerCount: 1\n' > workload-values.yaml
+printf 'clusterName: workload-dev\nkubernetesVersion: v1.37.0\nworkerCount: 1\n' > workload-values.yaml
 keel infra provision --blueprint kind-cluster --tenant default --values-file workload-values.yaml
 
 keel preview status --pr 1 --tenant default --watch   # real pulumi preview; use the PR number printed above

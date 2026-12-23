@@ -18,7 +18,7 @@ config:
     default: keel-mgmt
   kubernetesVersion:
     type: string
-    default: v1.35.8
+    default: v1.37.0
   dockerSocketMountIndex:
     type: integer
     default: 0

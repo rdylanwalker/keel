@@ -10,7 +10,7 @@ config:
     default: us-east-1
   kubernetesVersion:
     type: string
-    default: "1.35"
+    default: "1.37"
   nodeInstanceType:
     type: string
     default: t3.medium

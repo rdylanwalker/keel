@@ -2802,14 +2802,14 @@ spec:
         assert_eq!(del_ok.id, "stark-app");
         assert!(del_ok.branch.starts_with("keel/catalog/delete-stark-app-"));
 
-        // 7. Validate PKO preview & Stack synthesis for aws-eks-cluster, gcp-gke-cluster, and azure-aks-cluster with k8s 1.35
+        // 7. Validate PKO preview & Stack synthesis for aws-eks-cluster, gcp-gke-cluster, and azure-aks-cluster with k8s 1.37
         for (catalog_id, values) in [
             (
                 "aws-eks-cluster",
                 serde_json::json!({
                     "clusterName": "eks-prod",
                     "region": "us-east-1",
-                    "kubernetesVersion": "1.35",
+                    "kubernetesVersion": "1.37",
                     "nodeInstanceType": "t3.medium",
                     "desiredNodeCount": 2
                 }),
@@ -2820,7 +2820,7 @@ spec:
                     "clusterName": "gke-prod",
                     "project": "keel-gcp",
                     "zone": "us-central1-a",
-                    "kubernetesVersion": "1.35",
+                    "kubernetesVersion": "1.37",
                     "machineType": "e2-medium",
                     "nodeCount": 2
                 }),
@@ -2830,7 +2830,7 @@ spec:
                 serde_json::json!({
                     "clusterName": "aks-prod",
                     "location": "eastus",
-                    "kubernetesVersion": "1.35",
+                    "kubernetesVersion": "1.37",
                     "vmSize": "Standard_DS2_v2",
                     "nodeCount": 2
                 }),
@@ -2841,7 +2841,7 @@ spec:
                     "clusterName": "pve-prod",
                     "nodeName": "pve1",
                     "templateVmId": 9000,
-                    "kubernetesVersion": "v1.35",
+                    "kubernetesVersion": "v1.37",
                     "sshPublicKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample operator"
                 }),
             ),

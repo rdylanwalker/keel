@@ -33,8 +33,9 @@ spec:
         type: string
         title: Kubernetes Version
         description: Amazon EKS Kubernetes control-plane version.
-        default: "1.35"
+        default: "1.37"
         enum:
+          - "1.37"
           - "1.36"
           - "1.35"
           - "1.34"

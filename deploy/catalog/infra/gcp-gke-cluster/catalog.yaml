@@ -37,8 +37,9 @@ spec:
         type: string
         title: Kubernetes Version
         description: Google Kubernetes Engine (GKE) control-plane version.
-        default: "1.35"
+        default: "1.37"
         enum:
+          - "1.37"
           - "1.36"
           - "1.35"
           - "1.34"

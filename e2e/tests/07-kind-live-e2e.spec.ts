@@ -1642,7 +1642,7 @@ test.describe('07 - Live kind Management + Workload Cluster E2E (GUI + CLI)', ()
           catalogId: 'kind-cluster',
           kind: 'infra',
           name: instance,
-          values: { clusterName: instance, kubernetesVersion: 'v1.35.8', workerCount: 0 },
+          values: { clusterName: instance, kubernetesVersion: 'v1.37.0', workerCount: 0 },
         },
       });
       expect(res.status(), await res.text()).toBe(201);
@@ -2972,7 +2972,7 @@ test.describe('07 - Live kind Management + Workload Cluster E2E (GUI + CLI)', ()
               catalogId: 'kind-cluster',
               kind: 'infra',
               name: ACME_CLUSTER,
-              values: { clusterName: ACME_CLUSTER, kubernetesVersion: 'v1.35.8', workerCount: 0 },
+              values: { clusterName: ACME_CLUSTER, kubernetesVersion: 'v1.37.0', workerCount: 0 },
             },
           });
           const text = await res.text();

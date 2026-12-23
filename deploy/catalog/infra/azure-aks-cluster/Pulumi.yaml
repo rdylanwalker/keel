@@ -10,7 +10,7 @@ config:
     default: eastus
   kubernetesVersion:
     type: string
-    default: "1.35"
+    default: "1.37"
   vmSize:
     type: string
     default: Standard_DS2_v2

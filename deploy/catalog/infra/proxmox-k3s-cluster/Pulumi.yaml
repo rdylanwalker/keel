@@ -59,7 +59,7 @@ config:
   # does not upgrade k3s.
   kubernetesVersion:
     type: string
-    default: v1.35
+    default: v1.37
   proxmoxInsecure:
     type: boolean
     default: false

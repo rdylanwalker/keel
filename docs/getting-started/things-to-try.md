@@ -31,7 +31,7 @@ In **Catalog & Form Wizard**:
 2. Select **Local kind Workload Cluster** (`kind-cluster`).
 3. Fill in the form:
    - **Cluster Name:** `workload-dev`
-   - **Kubernetes Version:** `v1.35.8`
+   - **Kubernetes Version:** `v1.37.0`
    - **Worker Node Count:** `1`
 4. Click **Submit & Open Git PR Proposal**.
 
@@ -40,7 +40,7 @@ Or submit the same proposal via CLI:
 ```bash
 cat <<'EOF' > /tmp/workload-dev.yaml
 clusterName: workload-dev
-kubernetesVersion: v1.35.8
+kubernetesVersion: v1.37.0
 workerCount: 1
 EOF
 

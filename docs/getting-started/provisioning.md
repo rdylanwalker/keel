@@ -56,7 +56,7 @@ Stage 0 creates the `default` tenant (`tenant-default`), which the examples belo
 ```bash
 cat <<'EOF' > /tmp/workload-dev.yaml
 clusterName: workload-dev
-kubernetesVersion: v1.35.8
+kubernetesVersion: v1.37.0
 workerCount: 1
 EOF
 
