@@ -85,7 +85,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
               type: "string",
               title: "Kubernetes Version",
               default: "v1.37.0",
-              enum: ["v1.37.0", "v1.36.4", "v1.35.8", "v1.34.11", "v1.33.12"],
+              enum: ["v1.37.0", "v1.36.4", "v1.35.8", "v1.34.11"],
             },
             workerCount: {
               type: "integer",
@@ -226,7 +226,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
           title: "Kubernetes Version",
           description: "Upstream kindest/node Kubernetes image version tag.",
           default: "v1.37.0",
-          enum: ["v1.37.0", "v1.36.4", "v1.35.8", "v1.34.11", "v1.33.12"],
+          enum: ["v1.37.0", "v1.36.4", "v1.35.8", "v1.34.11"],
         },
         workerCount: {
           type: "integer",
@@ -390,7 +390,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
           description:
             "k3s release channel; the latest k3s patch release of that Kubernetes minor is installed. Applies only when the cluster is created; changing it later does not upgrade k3s.",
           default: "v1.37",
-          enum: ["v1.37", "v1.36", "v1.35", "v1.34", "v1.33"],
+          enum: ["v1.37", "v1.36", "v1.35", "v1.34"],
         },
         sshUser: {
           type: "string",

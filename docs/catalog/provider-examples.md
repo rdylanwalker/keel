@@ -105,7 +105,7 @@ spec:
         type: string
         title: Kubernetes Version
         default: v1.37.0
-        enum: [v1.37.0, v1.36.4, v1.35.8, v1.34.11, v1.33.12]
+        enum: [v1.37.0, v1.36.4, v1.35.8, v1.34.11]
       workerCount:
         type: integer
         title: Worker Node Count
@@ -1145,7 +1145,6 @@ spec:
           - v1.36
           - v1.35
           - v1.34
-          - v1.33
       sshUser:
         type: string
         title: SSH Username
