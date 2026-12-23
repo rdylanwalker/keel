@@ -84,7 +84,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
             kubernetesVersion: {
               type: "string",
               title: "Kubernetes Version",
-              default: "v1.35.8",
+              default: "v1.37.0",
               enum: ["v1.37.0", "v1.36.4", "v1.35.8", "v1.34.11", "v1.33.12"],
             },
             workerCount: {
@@ -225,7 +225,7 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
           type: "string",
           title: "Kubernetes Version",
           description: "Upstream kindest/node Kubernetes image version tag.",
-          default: "v1.35.8",
+          default: "v1.37.0",
           enum: ["v1.37.0", "v1.36.4", "v1.35.8", "v1.34.11", "v1.33.12"],
         },
         workerCount: {
@@ -389,8 +389,8 @@ export const DEFAULT_CATALOG: CatalogItem[] = [
           title: "Kubernetes Version (k3s channel)",
           description:
             "k3s release channel; the latest k3s patch release of that Kubernetes minor is installed. Applies only when the cluster is created; changing it later does not upgrade k3s.",
-          default: "v1.35",
-          enum: ["v1.36", "v1.35", "v1.34", "v1.33"],
+          default: "v1.37",
+          enum: ["v1.37", "v1.36", "v1.35", "v1.34", "v1.33"],
         },
         sshUser: {
           type: "string",
@@ -1308,7 +1308,7 @@ const DEMO_MANAGEMENT_ADDONS: Array<{
     id: "cert-manager",
     kind: "HelmRelease",
     chart: "cert-manager",
-    version: "v1.21.3",
+    version: "v1.22.0",
     status: "Ready",
   },
   {
@@ -1343,7 +1343,7 @@ const DEMO_MANAGEMENT_ADDONS: Array<{
     id: "pulumi-kubernetes-operator",
     kind: "HelmRelease",
     chart: "pulumi-kubernetes-operator",
-    version: "2.10.1",
+    version: "2.11.1",
     status: "Ready",
   },
   // Optional add-ons (`--with-forge`, `--with-keel-server`).
@@ -1423,7 +1423,7 @@ export const DEFAULT_CORE_ADDONS: CatalogItem[] = [
     type: "app",
     category: "Management Addons",
     chart: "cert-manager",
-    version: "v1.21.3",
+    version: "v1.22.0",
     schema: { type: "object", properties: {} },
   },
   {
@@ -1475,7 +1475,7 @@ export const DEFAULT_CORE_ADDONS: CatalogItem[] = [
     type: "app",
     category: "Management Addons",
     chart: "pulumi-kubernetes-operator",
-    version: "2.10.1",
+    version: "2.11.1",
     schema: { type: "object", properties: {} },
   },
   {

@@ -97,7 +97,7 @@ const SSL_CERT_DIR_ENV: &str = "SSL_CERT_DIR";
 /// PKO v2 workspace init container that clones `projectRepo` (`/share/agent init --git-url`).
 pub const PKO_FETCH_CONTAINER_NAME: &str = "fetch";
 /// Environment variable go-git (PKO `fetch` init container and operator) reads the SSH
-/// `known_hosts` file path from. PKO 2.10.1 `sshAuth` has no host-key field, so SSH Git sources
+/// `known_hosts` file path from. PKO 2.11.1 `sshAuth` has no host-key field, so SSH Git sources
 /// need it (without it every SSH clone fails with "unable to find any valid known_hosts file").
 pub const SSH_KNOWN_HOSTS_ENV: &str = "SSH_KNOWN_HOSTS";
 /// Workspace volume holding only the `known_hosts` item of an SSH Git credentials Secret.
@@ -223,8 +223,8 @@ const FLUX_SECRET_BEARER_TOKEN_KEY: &str = "bearerToken";
 
 /// SSH private-key authentication for a PKO v2 Git source (`spec.gitAuth.sshAuth`).
 ///
-/// Schema: PKO 2.10.1 `stacks.pulumi.com` CRD (chart
-/// `oci://ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator` 2.10.1, `helm show crds`):
+/// Schema: PKO 2.11.1 `stacks.pulumi.com` CRD (chart
+/// `oci://ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator` 2.11.1, `helm show crds`):
 /// `sshAuth.sshPrivateKey` (required) and `sshAuth.password` (optional), both `ResourceRef`s.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -234,7 +234,7 @@ pub struct PkoGitSshAuth {
     pub password: Option<PkoEnvRef>,
 }
 
-/// Basic authentication for a PKO v2 Git source (`spec.gitAuth.basicAuth`); PKO 2.10.1 requires
+/// Basic authentication for a PKO v2 Git source (`spec.gitAuth.basicAuth`); PKO 2.11.1 requires
 /// both `userName` and `password` (`ResourceRef`s).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -243,7 +243,7 @@ pub struct PkoGitBasicAuth {
     pub password: PkoEnvRef,
 }
 
-/// PKO v2 `spec.gitAuth` (PKO 2.10.1 CRD: `sshAuth`, `basicAuth`, `accessToken`, `githubApp`).
+/// PKO v2 `spec.gitAuth` (PKO 2.11.1 CRD: `sshAuth`, `basicAuth`, `accessToken`, `githubApp`).
 ///
 /// Every reference is a `{type: Secret, secret: {name, key}}` `ResourceRef` to a Secret in the
 /// Stack's own namespace (PKO namespace isolation rejects a `secret.namespace`). PKO prefers SSH,

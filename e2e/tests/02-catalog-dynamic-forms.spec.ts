@@ -570,7 +570,7 @@ test.describe('02 - Catalog Dynamic Forms & PR Proposal Generation', () => {
     }>;
     for (const [id, version, namespace] of [
       ['kyverno', '3.10.0', 'kyverno'],
-      ['pulumi-kubernetes-operator', '2.10.1', 'pulumi-kubernetes-operator'],
+      ['pulumi-kubernetes-operator', '2.11.1', 'pulumi-kubernetes-operator'],
       ['flux2', '2.20.0', 'flux-system'],
     ]) {
       const app = apps.find((a) => a.metadata.id === id);

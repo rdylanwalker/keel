@@ -230,7 +230,7 @@ resources:
       chart: oci://ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator
       # Pinned; must match deploy/seed/core-addons/pko.yaml (Flux adopts this release).
       # renovate: datasource=docker depName=ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator
-      version: "2.10.1"
+      version: "2.11.1"
       namespace: keel-system
       createNamespace: true
       waitForJobs: true
@@ -473,7 +473,7 @@ resources:
       name: cert-manager
       chart: cert-manager
       # renovate: datasource=helm depName=cert-manager registryUrl=https://charts.jetstack.io
-      version: "v1.21.3"
+      version: "v1.22.0"
       repositoryOpts:
         repo: https://charts.jetstack.io
       namespace: keel-system

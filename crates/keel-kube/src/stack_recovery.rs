@@ -373,7 +373,7 @@ mod tests {
     use super::*;
     use std::sync::{Arc, Mutex};
 
-    /// PKO v2.10.1 `resolveGitAuth` message for a missing `gitAuth.basicAuth` Secret.
+    /// PKO v2.11.1 `resolveGitAuth` message for a missing `gitAuth.basicAuth` Secret.
     const MISSING: &str = "resolving gitAuth password: unable to get secret tenant-acme/keel-gitops-credentials: secrets \"keel-gitops-credentials\" not found";
 
     /// Stack whose `request` annotation PKO has already processed (and is still stalled).
@@ -405,7 +405,7 @@ mod tests {
             secrets_named_in_stall_message("tenant-acme", MISSING),
             BTreeSet::from(["keel-gitops-credentials".to_string()])
         );
-        // Exact PKO v2.10.1 messages: `resolveGitAuth` wrapping `resolveSecretResourceRef`
+        // Exact PKO v2.11.1 messages: `resolveGitAuth` wrapping `resolveSecretResourceRef`
         // (git.go / stack_controller.go) for `spec.gitAuth`...
         assert_eq!(
             secrets_named_in_stall_message(

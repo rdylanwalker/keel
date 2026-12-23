@@ -12,7 +12,7 @@ spec:
     chart: oci://ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator
     repoURL: oci://ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator
     # renovate: datasource=docker depName=ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator
-    version: "2.10.1"
+    version: "2.11.1"
   progressiveDelivery:
     flaggerSupported: false
     defaultCanary: false

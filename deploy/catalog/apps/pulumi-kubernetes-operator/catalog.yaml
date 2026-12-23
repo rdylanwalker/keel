@@ -17,7 +17,7 @@ spec:
     chart: pulumi-kubernetes-operator
     repoURL: oci://ghcr.io/pulumi/helm-charts
     # renovate: datasource=docker depName=ghcr.io/pulumi/helm-charts/pulumi-kubernetes-operator
-    version: "2.10.1"
+    version: "2.11.1"
   # The chart installs cluster-scoped resources (the pulumi.com / auto.pulumi.com CRDs and
   # cluster-wide ClusterRoles/Bindings), so it may only target a remote workload cluster (the
   # management cluster runs catalog/core/pulumi-kubernetes-operator). The operator watches Stacks

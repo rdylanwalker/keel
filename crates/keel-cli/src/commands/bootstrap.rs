@@ -105,10 +105,18 @@ impl Stage0Ingress {
             .split_once('.')
             .map(|(_, rest)| rest.to_string())
             .unwrap_or_default();
+        let forgejo_host = format!("forgejo.{base_domain}");
+        let keel_host = format!("keel.{base_domain}");
+        // The three hosts share one certificate; cert-manager rejects duplicate `dnsNames`.
+        if host == forgejo_host || host == keel_host {
+            return Err(invalid(
+                "the `forgejo.` and `keel.` hosts are reserved for Forgejo and Keel",
+            ));
+        }
         Ok(Self {
             idp_origin: format!("https://{host}{port_suffix}"),
-            forgejo_host: format!("forgejo.{base_domain}"),
-            keel_host: format!("keel.{base_domain}"),
+            forgejo_host,
+            keel_host,
             idp_host: host,
             base_domain,
             port_suffix,
@@ -4622,6 +4630,8 @@ mod security_hardening_tests {
             "https://idp.example.com/path",
             "https://localhost",
             "https://idp.example.com?x=1",
+            "https://keel.example.com",
+            "https://forgejo.example.com",
             "not a url",
         ] {
             assert!(Stage0Ingress::from_public_url(bad).is_err(), "{bad}");
