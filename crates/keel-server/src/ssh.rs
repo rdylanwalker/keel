@@ -784,11 +784,10 @@ pub(crate) async fn handle_stack_ssh_ws(
         }
     };
 
-    let config = Arc::new(client::Config {
-        inactivity_timeout: Some(Duration::from_secs(600)),
-        keepalive_interval: Some(Duration::from_secs(30)),
-        ..Default::default()
-    });
+    let mut config = client::Config::default();
+    config.inactivity_timeout = Some(Duration::from_secs(600));
+    config.keepalive_interval = Some(Duration::from_secs(30));
+    let config = Arc::new(config);
 
     let target = ConnectTarget {
         host: active_host.clone(),
@@ -1600,10 +1599,9 @@ mod tests {
             .unwrap()
             .to_string();
 
-        let server_cfg = Arc::new(server::Config {
-            keys: vec![host_key],
-            ..Default::default()
-        });
+        let mut server_cfg = server::Config::default();
+        server_cfg.keys = vec![host_key];
+        let server_cfg = Arc::new(server_cfg);
         let ssh_listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let ssh_port = ssh_listener.local_addr().unwrap().port();
         let mut srv = TestSshServer {
@@ -1781,10 +1779,9 @@ mod tests {
         host_key: PrivateKey,
         client_pubkey: russh::keys::PublicKey,
     ) -> u16 {
-        let server_cfg = Arc::new(server::Config {
-            keys: vec![host_key],
-            ..Default::default()
-        });
+        let mut server_cfg = server::Config::default();
+        server_cfg.keys = vec![host_key];
+        let server_cfg = Arc::new(server_cfg);
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let port = listener.local_addr().unwrap().port();
         let mut srv = TestSshServer {
